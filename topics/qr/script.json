@@ -1,0 +1,15 @@
+{
+  "title": "Why QR codes never run out",
+  "lang": "en",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "segments": [
+    {"scene": "hook", "text": "Someday, we'll run out of QR codes. Not even close."},
+    {"scene": "history", "text": "Denso invented them in {1994,|nineteen ninety four,} to track car parts. A normal barcode holds about twelve digits."},
+    {"scene": "size", "text": "A QR code is a grid up to {177|one seventy seven} squares wide, each one black or white."},
+    {"scene": "math", "text": "That grid holds almost three thousand characters, so the possible messages outnumber the atoms in the universe."},
+    {"scene": "registry", "text": "And nobody hands them out. A QR code isn't an ID, it's your text drawn as squares. Nothing to register, nothing to run out."},
+    {"scene": "corners", "text": "Three corner squares fix the rotation, so phones read it from any angle. Extra error correction survives thirty percent damage."},
+    {"scene": "twist", "text": "What does run out is the link behind it. When that website expires, the code goes dead."},
+    {"scene": "son", "text": "So QR codes can't run out. Their links can. Follow for a weird everyday truth daily."}
+  ]
+}

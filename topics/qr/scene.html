@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../engine/fonts/fonts.css">
+<style>
+  /* STİL KARTI: neon pembe-mor piksel dünyası, sevimli QR karakteri + tepki veren küçük telefon */
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#8E2DE2}
+  svg{position:absolute;inset:0}
+  #alt-w{position:absolute;left:0;right:0;top:100px;display:flex;justify-content:center}
+  #alt{display:inline-block;max-width:940px;font:500 62px/1.22 'Fredoka';color:#FFFFFF;text-align:center;background:rgba(8,14,40,.84);border-radius:56px;padding:26px 48px 30px}
+  .is{font-family:'Fredoka';font-weight:600}
+  .px{font-family:'Fredoka';font-weight:500}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <filter id="bulanik"><feGaussianBlur stdDeviation="9"/></filter>
+    <g id="clips"></g>
+  </defs>
+  <g id="sahne"></g><g id="ust"></g>
+</svg>
+<div id="alt-w"><div id="alt"></div></div>
+<script src="../../engine/lib.js"></script>
+<script src="../../engine/cute.js"></script>
+<script src="../../engine/vinyet.js"></script>
+<script>
+window.FONTS = ['600 60px "Fredoka"', '500 60px "Fredoka"'];
+const INK = '#1B2340', CORAL = '#FF6B5E', GOLD = '#FFC94A', KHAKI = '#FFF3DC', WHITE = '#FFFFFF', TEAL = '#1E9E9A', PURP = '#7B5CFF', PINK = '#FF9E9E', SKIN = '#FFD9B8', SEPIA = '#C99A66', XR = '#8FD3FF';
+const c = cue, ac = (f, f0, d = 8) => f < f0 ? 0 : klamp((f - f0) / d);
+const yazi = (txt, x, y, s, o = {}) => `<text x="${f2(x)}" y="${f2(y)}" class="${o.cls || 'is'}" font-size="${s}" fill="${o.renk || KHAKI}" text-anchor="${o.a || 'middle'}" letter-spacing="${o.ls ?? 1}" opacity="${f2(o.op ?? 1)}" ${o.st ? `stroke="${o.st}" stroke-width="${s * .14}" paint-order="stroke" stroke-linejoin="round"` : ''}>${txt}</text>`;
+const kazi = (f, f0, ic, x = 540, y = 960, d = 8) => f < f0 ? '' : `<g opacity="${f2(ac(f, f0, d * .6))}" transform="translate(${x},${y}) scale(${(1 + .06 * (1 - EASE.dolly(ac(f, f0, d)))).toFixed(3)}) translate(${-x},${-y})">${ic}</g>`;
+const zip = (f, f0, ic, x, y) => f < f0 ? '' : `<g transform="translate(${x},${y}) scale(${backOut((f - f0) / 12).toFixed(3)}) translate(${-x},${-y})">${ic}</g>`;
+const plaka = (f, f0, txt, x, y, s = 84, renk = GOLD, yr = INK, rot = 0) => f < f0 ? '' : zip(f, f0, `<g transform="rotate(${rot} ${x} ${y})"><rect x="${f2(x - txt.length * s * .27 - 40)}" y="${f2(y - s * .82)}" width="${f2(txt.length * s * .54 + 80)}" height="${f2(s * 1.15)}" rx="${s * .3}" fill="${renk}" stroke="${INK}" stroke-width="8"/>${yazi(txt, x, y + s * .06, s, { renk: yr, ls: 2 })}</g>`, x, y);
+const strike = (f, f0, x0, y0, x1, y1) => f < f0 ? '' : `<path d="M${x0} ${y0} L${f2(x0 + (x1 - x0) * EASE.dolly(ac(f, f0, 8)))} ${f2(y0 + (y1 - y0) * EASE.dolly(ac(f, f0, 8)))}" stroke="${CORAL}" stroke-width="22" stroke-linecap="round"/>`;
+
+// ---- ağız tipleri ----
+function agiz(m) {
+  if (m === 'flat') return `<path d="M-34 0 H34" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  if (m === 'small') return `<path d="M-14 0 H14" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  if (m === 'o') return `<circle r="13" fill="${INK}"/><circle r="6" fill="#C2465A"/>`;
+  if (m === 'grin') return `<path d="M-62 -10 Q0 90 62 -10Z" fill="${INK}"/><path d="M-54 -6 H54 Q50 14 40 16 H-40 Q-50 14 -54 -6Z" fill="${WHITE}"/><path d="M-26 50 Q0 62 26 50 Q0 40 -26 50Z" fill="${CORAL}"/>`;
+  if (m === 'ch') return `<rect x="-36" y="-12" width="72" height="32" rx="16" fill="${INK}"/><rect x="-30" y="-8" width="60" height="12" rx="4" fill="${WHITE}"/>`;
+  if (m === 'ee') return `<path d="M-70 -8 Q0 46 70 -8 Q0 12 -70 -8Z" fill="${INK}"/><path d="M-60 -4 Q0 14 60 -4 Q0 26 -60 -4Z" fill="${WHITE}"/>`;
+  return `<path d="M-40 -6 Q0 40 40 -6" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`; // smile
+}
+// ---- poz veren karakter (imza öğe): yuvarlak kafa, iri göz, allık, bıyık, silindir şapka ----
+function sitter(f, x, y, s, o = {}) {
+  const bl = (f % 110) < 5 ? .1 : 1, sep = o.sepia;
+  const sk = sep ? '#E8C9A0' : SKIN, suit = sep ? '#6B5236' : INK, hat = sep ? '#4A3824' : INK;
+  let g = `<path d="M-190 330 Q-200 150 -90 120 H90 Q200 150 190 330Z" fill="${suit}"/><path d="M-40 120 L0 210 L40 120Z" fill="${WHITE}"/><path d="M-22 150 L0 175 L22 150 L0 140Z" fill="${sep ? '#8C2F2F' : CORAL}"/>`;
+  g += `<circle cy="-20" r="150" fill="${sk}" stroke="${INK}" stroke-width="${sep ? 0 : 7}"/>`;
+  g += `<ellipse cx="-150" cy="-10" rx="22" ry="32" fill="${sk}"/><ellipse cx="150" cy="-10" rx="22" ry="32" fill="${sk}"/>`;
+  for (const sg of [-1, 1]) g += `<g transform="translate(${sg * 55},-45) scale(1,${bl})"><ellipse rx="30" ry="34" fill="${WHITE}"/><circle cx="${o.look || 0}" cy="4" r="17" fill="${INK}"/><circle cx="${(o.look || 0) - 6}" cy="-4" r="6" fill="${WHITE}"/></g>`;
+  g += `<path d="M${-85} -100 l50 ${o.brow || 0} M85 -100 l-50 ${o.brow || 0}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  if (!sep) g += `<ellipse cx="-95" cy="30" rx="24" ry="14" fill="${PINK}" opacity=".8"/><ellipse cx="95" cy="30" rx="24" ry="14" fill="${PINK}" opacity=".8"/>`;
+  g += `<g transform="translate(0,70)">${agiz(o.m || 'flat')}</g>`;
+  if (o.must !== false) g += `<path d="M0 30 Q-40 10 -78 40 Q-40 30 0 44 Q40 30 78 40 Q40 10 0 30Z" fill="${sep ? '#4A3824' : '#5B3A22'}"/>`;
+  g += o.bowler ? `<ellipse cx="0" cy="-160" rx="135" ry="20" fill="${hat}"/><path d="M-88 -160 Q-88 -295 0 -295 Q88 -295 88 -160Z" fill="${hat}"/><rect x="-88" y="-205" width="176" height="22" fill="${CORAL}"/>` : `<rect x="-120" y="-175" width="240" height="22" rx="10" fill="${hat}"/><rect x="-80" y="-330" width="160" height="165" rx="14" fill="${hat}"/><rect x="-80" y="-205" width="160" height="22" fill="${sep ? '#8C2F2F' : CORAL}"/>`;
+  return at(x, y, s, g);
+}
+function qr(n, seed, S, o = {}) {
+  const c = S / n; let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const tl = x < 8 && y < 8, tr = x >= n - 8 && y < 8, bl = x < 8 && y >= n - 8; let b;
+    if (tl || tr || bl) { const lx = tr ? n - 1 - x : x, ly = bl ? n - 1 - y : y; if (lx === 7 || ly === 7) b = 0; else { const m = Math.max(Math.abs(lx - 3), Math.abs(ly - 3)); b = m === 3 || m <= 1 ? 1 : 0; } }
+    else b = rastgele(seed + y * 97 + x) > .5 ? 1 : 0;
+    if (b) d += `M${f2(x * c)} ${f2(y * c)}h${f2(c)}v${f2(c)}h${f2(-c)}z`;
+  }
+  return `<g transform="translate(${f2(-S / 2)},${f2(-S / 2)})"><rect x="${f2(-c)}" y="${f2(-c)}" width="${f2(S + 2 * c)}" height="${f2(S + 2 * c)}" rx="${f2(c * 2)}" fill="${WHITE}" stroke="${INK}" stroke-width="6"/><path d="${d}" fill="${o.fill || INK}"/></g>`;
+}
+function bg(f, ton = 0) {
+  const A = [['#FF5FA2', '#8E2DE2'], ['#2DD4BF', '#0E7490'], ['#FFB84D', '#E8432E'], ['#5B8CFF', '#3A1FA8']][ton];
+  let g = `<defs><radialGradient id="bg${ton}" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="${A[0]}"/><stop offset="1" stop-color="${A[1]}"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#bg${ton})"/>`;
+  for (let k = 0; k < 48; k++) for (const [x0, j] of [[0, 0], [1034, 1]]) { const w = rastgele(k * 7 + j * 3) > .5; g += `<rect x="${x0 + (rastgele(k * 5 + j) > .5 ? 0 : 23)}" y="${k * 40}" width="23" height="40" fill="${w ? WHITE : INK}" opacity=".22"/>`; }
+  for (let k = 0; k < 14; k++) { const x = 100 + rastgele(k * 5) * 880, y = (rastgele(k * 5 + 1) * 1900 + f * (.4 + rastgele(k * 5 + 2))) % 1900; g += `<rect x="${f2(x)}" y="${f2(y)}" width="22" height="22" rx="4" fill="${WHITE}" opacity=".18"/>`; }
+  return g + `<path d="M46 1580 Q540 1520 1034 1580 V1920 H46Z" fill="#0A1B3A" opacity=".25"/>`;
+}
+const flash = (f, burst) => burst > 0 ? `<rect width="1080" height="1920" fill="${WHITE}" opacity="${f2(.85 * (1 - burst))}"/>` : '';
+const qrChar = (f, x, y, s, o = {}) => {
+  const bl = (f % 100) < 5 ? .1 : 1, m = o.mood || 'smile';
+  let g = qr(25, o.seed || 7, 400, { fill: o.grey ? '#8A93AD' : INK }) + `<circle cx="0" cy="10" r="128" fill="${WHITE}"/>`;
+  for (const sg of [-1, 1]) g += `<g transform="translate(${sg * 52},-10) scale(1,${bl})"><ellipse rx="34" ry="40" fill="${WHITE}" stroke="${INK}" stroke-width="6"/><circle cx="${o.look || 0}" cy="4" r="19" fill="${INK}"/><circle cx="${(o.look || 0) - 6}" cy="-6" r="7" fill="${WHITE}"/></g>`;
+  g += `<ellipse cx="-92" cy="52" rx="22" ry="13" fill="${PINK}"/><ellipse cx="92" cy="52" rx="22" ry="13" fill="${PINK}"/><g transform="translate(0,80) scale(.8)">${agiz(m)}</g>`;
+  return at(x, y + 3 * sin(f * .1), s, g);
+};
+// tepki veren yardımcı: küçük telefon
+const tel = (f, x, y, bal, s = 1.3) => {
+  const b = 6 * sin(f * .12), bl = (f % 90) < 5 ? .15 : 1;
+  let g = `<g transform="translate(${x},${f2(y + b)}) scale(${s})"><rect x="-48" y="-80" width="96" height="160" rx="20" fill="${INK}"/><rect x="-40" y="-68" width="80" height="136" rx="12" fill="#BDEBFF"/><g transform="translate(0,-4) scale(1,${bl})"><circle cx="-16" r="9" fill="${INK}"/><circle cx="16" r="9" fill="${INK}"/><circle cx="-19" cy="-3" r="3" fill="${WHITE}"/><circle cx="13" cy="-3" r="3" fill="${WHITE}"/></g><ellipse cx="-28" cy="16" rx="8" ry="5" fill="${PINK}"/><ellipse cx="28" cy="16" rx="8" ry="5" fill="${PINK}"/><path d="M-9 14 Q0 24 9 14" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+  if (bal) g += `<g transform="translate(${x + 120},${f2(y - 110 + b)}) scale(1.3)"><rect x="-56" y="-36" width="112" height="64" rx="28" fill="${WHITE}" stroke="${INK}" stroke-width="4"/><path d="M-20 26 l-8 22 l26 -22Z" fill="${WHITE}"/>${yazi(bal, 0, 14, 44, { renk: INK })}</g>`;
+  return g;
+};
+const EV = { hook: '?', history: '!', size: '...', math: '!?', registry: 'hm', corners: '!', twist: '...' };
+const barcode = (x, y, w, h) => { let d = '', cx = 0, k = 0; while (cx < w) { const bw = 3 + Math.floor(rastgele(k++ * 3 + 1) * 4) * 3; if (k % 2) d += `M${cx} 0h${bw}v${h}h${-bw}z`; cx += bw; } return `<g transform="translate(${x - w / 2},${y - h / 2})"><rect x="-16" y="-16" width="${w + 32}" height="${h + 32}" rx="12" fill="${WHITE}" stroke="${INK}" stroke-width="6"/><path d="${d}" fill="${INK}"/></g>`; };
+const gear = (x, y, r, rot, col) => `<g transform="translate(${x},${y}) rotate(${rot})">${Array.from({ length: 8 }, (_, i) => `<rect x="${-r * .16}" y="${-r * 1.2}" width="${r * .32}" height="${r * .4}" rx="${r * .06}" fill="${col}" stroke="${INK}" stroke-width="5" transform="rotate(${i * 45})"/>`).join('')}<circle r="${r}" fill="${col}" stroke="${INK}" stroke-width="7"/><circle r="${r * .38}" fill="${INK}" opacity=".35"/></g>`;
+const SAHNE = {
+  hook(f) {
+    const ru = c('hook', 'run'), no = c('hook', 'not'), cl = c('hook', 'close');
+    const lvl = f < no ? 1 - .94 * EASE.dolly(klamp((f - ru) / (no - ru))) : 1;
+    let g = bg(f, 0);
+    g += f < no ? yazi('RUN OUT?', 540, 570, 160, { renk: GOLD, st: INK }) : yazi('NOT EVEN CLOSE', 540, 570, 110, { renk: WHITE, st: INK });
+    g += qrChar(f, 540, 1000, 1.0, { mood: f < no ? 'o' : 'grin', look: f < no ? 8 * sin(f * .2) : 0 });
+    g += yazi('QR CODES LEFT', 540, 1450, 54, { cls: 'px', renk: WHITE, st: INK });
+    g += `<rect x="140" y="1480" width="800" height="90" rx="45" fill="${WHITE}" stroke="${INK}" stroke-width="7"/><rect x="146" y="1486" width="${f2(Math.max(10, 788 * (f >= no ? EASE.dolly(ac(f, no, 8)) : lvl)))}" height="78" rx="39" fill="${f < no ? CORAL : '#2EB872'}"/>`;
+    if (f >= cl) g += plaka(f, cl, 'PLENTY LEFT', 540, 1750, 84, GOLD, INK, -3);
+    return g;
+  },
+  history(f) {
+    const de = c('history', 'denso'), y94 = c('history', '1994'), tr = c('history', 'track'), ba = c('history', 'barcode'), tw = c('history', 'twelve');
+    let g = bg(f, 1);
+    g += zip(f, de, `<rect x="250" y="440" width="580" height="110" rx="24" fill="${WHITE}" stroke="${INK}" stroke-width="8"/>${yazi('DENSO · JAPAN', 540, 520, 70, { renk: INK, ls: 3 })}`, 540, 500);
+    g += zip(f, y94, `<g transform="rotate(-4 540 700)"><rect x="350" y="620" width="380" height="130" rx="28" fill="${GOLD}" stroke="${INK}" stroke-width="8"/>${yazi('1994', 540, 720, 100, { renk: INK })}</g>`, 540, 690);
+    if (f >= tr) g += zip(f, tr, `<g transform="translate(540,1130)"><rect x="-300" y="-170" width="600" height="340" rx="22" fill="#C99A66" stroke="${INK}" stroke-width="9"/><path d="M-300 -90 H300" stroke="${INK}" stroke-width="6" opacity=".4"/>${gear(-120, -10, 80, f * 2, '#B8C4D6')}${gear(60, 40, 56, -f * 2.8, '#8FA0BA')}${yazi('CAR PARTS', 130, -100, 48, { cls: 'px', renk: INK })}</g>`, 540, 1130);
+    if (f >= ba) g += zip(f, ba, barcode(540, 1560, 480, 130), 540, 1560);
+    if (f >= tw) g += plaka(f, tw, 'ONLY ~12 DIGITS', 620, 1760, 70, CORAL, WHITE, -3);
+    return g;
+  },
+  size(f) {
+    const gr = c('size', 'grid'), n177 = c('size', '177'), bl = c('size', 'black');
+    let g = bg(f, 2);
+    g += kazi(f, gr, yazi('177 × 177', 540, 560, 150, { renk: WHITE, st: INK }), 540, 520);
+    const seed = f >= bl ? 11 + Math.floor((f - bl) / 5) : 11;
+    g += zip(f, gr, `<g transform="translate(540,1130)">${qr(37, seed, 760)}</g>`, 540, 1130);
+    if (f >= bl) g += plaka(f, bl, 'BLACK OR WHITE', 540, 1700, 84, GOLD, INK, -3);
+    return g;
+  },
+  math(f) {
+    const al = c('math', 'almost'), po = c('math', 'possible'), ou = c('math', 'outnumber'), at2 = c('math', 'atoms'), un = c('math', 'universe');
+    let g = bg(f, 3);
+    const rh = EASE.dolly(klamp((f - po) / (ou + 20 - po))) * 900;
+    if (f >= po) { g += `<rect x="700" y="${f2(1700 - rh)}" width="200" height="${f2(rh + 300)}" rx="30" fill="${CORAL}" stroke="${INK}" stroke-width="8"/>` + yazi('POSSIBLE', 800, 1760, 40, { cls: 'px', renk: WHITE, st: INK }) + yazi('QR MESSAGES', 800, 1810, 40, { cls: 'px', renk: WHITE, st: INK }); }
+    if (f >= at2) g += zip(f, at2, `<rect x="330" y="1560" width="240" height="140" rx="26" fill="#9FD8F5" stroke="${INK}" stroke-width="8"/><g transform="translate(450,1630)"><circle r="18" fill="${INK}"/>${[0, 60, 120].map(a => `<ellipse rx="64" ry="22" transform="rotate(${a})" fill="none" stroke="${INK}" stroke-width="5"/>`).join('')}</g>` + yazi('ATOMS IN', 450, 1760, 40, { cls: 'px', renk: WHITE, st: INK }) + yazi('THE UNIVERSE', 450, 1810, 40, { cls: 'px', renk: WHITE, st: INK }), 450, 1630);
+    if (f >= un) g += zip(f, un, `<path d="M800 740 L800 600 M740 660 L800 590 L860 660" stroke="${WHITE}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/>` + yazi('WAY MORE', 400, 1000, 90, { renk: WHITE, st: INK }), 540, 800);
+    g += plaka(f, al, '~3,000 CHARACTERS', 540, 580, 84, GOLD, INK, -2);
+    return g;
+  },
+  registry(f) {
+    const no = c('registry', 'nobody'), ha = c('registry', 'hands'), dr = c('registry', 'drawn'), nt = c('registry', 'nothing'), ru = c('registry', 'run');
+    let g = bg(f, 0);
+    g += kazi(f, no, yazi('NOBODY HANDS THEM OUT', 540, 560, 62, { renk: WHITE, st: INK }), 540, 520);
+    if (f < dr) {
+      g += zip(f, no, `<g transform="translate(540,1130)"><rect x="-230" y="-300" width="460" height="600" rx="30" fill="#8B5A2B" stroke="${INK}" stroke-width="9"/><rect x="-190" y="-250" width="380" height="520" rx="12" fill="${WHITE}"/><rect x="-90" y="-320" width="180" height="70" rx="20" fill="#B8C4D6" stroke="${INK}" stroke-width="7"/>${yazi('REGISTRY', 0, -160, 62, { renk: INK, ls: 2 })}${[0, 1, 2, 3].map(i => `<path d="M-140 ${-90 + i * 70} H140" stroke="#B9AE96" stroke-width="18" stroke-linecap="round"/>`).join('')}</g>`, 540, 1130);
+      g += strike(f, ha, 300, 830, 780, 1430);
+    } else {
+      g += zip(f, dr, `<g transform="translate(260,1130) rotate(-4)"><rect x="-190" y="-110" width="380" height="220" rx="24" fill="${WHITE}" stroke="${INK}" stroke-width="8"/>${yazi('YOUR TEXT', 0, 20, 62, { renk: INK })}</g><path d="M470 1130 H590 M550 1085 L600 1130 L550 1175" stroke="${WHITE}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/><g transform="translate(800,1130) scale(.85)">${qr(21, 5, 300)}</g>`, 540, 1130);
+    }
+    if (f >= nt) g += plaka(f, nt, 'NOTHING TO REGISTER', 620, 1650, 56, GOLD, INK, -2);
+    if (f >= ru) g += plaka(f, ru, 'NOTHING TO RUN OUT', 620, 1790, 52, CORAL, WHITE, 2);
+    return g;
+  },
+  corners(f) {
+    const th = c('corners', 'three'), ro = c('corners', 'rotation'), an = c('corners', 'angle'), ex = c('corners', 'extra'), pc = c('corners', 'thirty');
+    let g = bg(f, 1);
+    g += kazi(f, th, yazi('THREE CORNERS', 540, 560, 110, { renk: WHITE, st: INK }), 540, 520);
+    const ang = f < ro ? 0 : f < an + 30 ? EASE.dolly(klamp((f - ro) / (an + 30 - ro))) * 360 : 0;
+    let inner = qr(25, 9, 540);
+    if (f >= th) inner += [[-1, -1], [1, -1], [-1, 1]].map(([sx, sy], i) => `<circle cx="${sx * 187}" cy="${sy * 187}" r="${f2(120 + 8 * sin(f * .2 + i))}" fill="none" stroke="${GOLD}" stroke-width="14" opacity="${f2(ac(f, th + i * 5, 8))}"/>`).join('');
+    if (f >= ex) { const k = EASE.dolly(ac(f, ex, 22)); inner += Array.from({ length: 22 }, (_, i) => { const x = (rastgele(i * 5) - .5) * 400 + 40, y = (rastgele(i * 5 + 1) - .5) * 400 + 70; return `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(70 * rastgele(i + 99) + 30)}" height="${f2(60 * rastgele(i + 77) + 24)}" rx="8" fill="${i % 2 ? INK : '#8A93AD'}" opacity="${f2(Math.min(1, k * 3 - i / 22 * 2.5 + .1 < 0 ? 0 : 1))}" transform="rotate(${i * 17})"/>`; }).join(''); }
+    g += zip(f, th, `<g transform="translate(540,1140) rotate(${ang.toFixed(1)})">${inner}</g>`, 540, 1140);
+    if (f >= pc) g += plaka(f, pc, '30% DAMAGED: STILL SCANS', 620, 1680, 44, '#2EB872', WHITE, -2);
+    return g;
+  },
+  twist(f) {
+    const li = c('twist', 'link'), we = c('twist', 'website'), exp = c('twist', 'expires'), de = c('twist', 'dead');
+    let g = bg(f, 3);
+    g += kazi(f, c('twist', 'run'), yazi('WHAT DOES RUN OUT?', 540, 560, 96, { renk: WHITE, st: INK }), 540, 520);
+    g += qrChar(f, 540, 1020, .9, { mood: f >= de ? 'flat' : f >= exp ? 'o' : 'grin', grey: f >= de });
+    if (f >= li) {
+      const sp = f >= exp ? 90 * EASE.dolly(ac(f, exp, 12)) : 0;
+      g += zip(f, li, `<g transform="translate(540,1500)"><rect x="${-210 - sp}" y="-50" width="260" height="100" rx="50" fill="none" stroke="${WHITE}" stroke-width="22"/><rect x="${-50 + sp}" y="-50" width="260" height="100" rx="50" fill="none" stroke="${WHITE}" stroke-width="22"/>${f >= exp ? `<path d="M-30 -80 L10 -20 L-20 0 L30 70" stroke="${CORAL}" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` : ''}</g>`, 540, 1500);
+    }
+    if (f >= we) g += yazi('www.example.com', 540, 1660, 54, { cls: 'px', renk: f >= exp ? '#FFB3B3' : WHITE, st: INK });
+    if (f >= exp) g += plaka(f, exp, 'EXPIRED', 540, 1790, 100, CORAL, WHITE, -4);
+    return g;
+  },
+  son(f) {
+    const co = c('son', 'codes'), th = c('son', 'their'), fo = c('son', 'follow');
+    if (f >= fo - 6) return kapanis(f, fo - 6);
+    let g = bg(f, 0) + qrChar(f, 540, 1130, 1.15, { mood: f >= th ? 'o' : 'grin' });
+    g += kazi(f, co, yazi('CODES: NEVER OUT', 540, 560, 100, { renk: WHITE, st: INK }), 540, 530);
+    g += kazi(f, th, yazi('LINKS: CAN EXPIRE', 540, 700, 100, { renk: GOLD, st: INK }), 540, 670);
+    return g + flash(f, f >= co ? ac(f, co, 14) : 0) + tel(f, 170, 1720, f >= th ? '!' : ':)');
+  },
+};
+
+// kanal kapanış kartı: profil resmi zıplar, Follow'a dokunulur, kalp dolar (sabit, her videoda aynı)
+const TAP_F = () => c('son', 'daily') + 10;
+function kapanis(f, f0) {
+  const t = f - f0, k = backOut(t / 22), tap = TAP_F(), td = f - tap;
+  const sc = (.15 + .85 * k) * (1 + .015 * sin(t * .15)), rot = (1 - klamp(t / 24)) * -14 + 2.5 * sin(t * .1);
+  let g = `<defs><radialGradient id="tg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#2AB3B1"/><stop offset="1" stop-color="#0C5667"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#tg)"/>`;
+  g += `<g transform="translate(540,1000) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(3)})"><image href="img/pp.png" x="-380" y="-380" width="760" height="760" clip-path="inset(0 round 160px)"/></g>`;
+  g += kazi(f, f0 + 14, yazi('Follow for a weird', 540, 520, 84, { renk: WHITE }) + yazi('everyday truth daily.', 540, 620, 84, { renk: GOLD }), 540, 560);
+  const pr = td > 0 && td < 8 ? .9 : 1, on = td >= 4, bx = 400, by = 1560;
+  if (f >= f0 + 30) g += `<g opacity="${f2(ac(f, f0 + 30, 8))}" transform="translate(${bx},${by}) scale(${pr})"><rect x="-210" y="-62" width="420" height="124" rx="62" fill="${on ? WHITE : '#FF6B5E'}"/>${yazi(on ? 'Following ✓' : 'Follow', 0, 24, 66, { renk: on ? '#0C5667' : WHITE })}</g>`;
+  const hs = on ? 1 + .35 * Math.max(0, 1 - (td - 4) / 10) : 1, hx = 790, hy = 1560;
+  if (f >= f0 + 30) g += `<g opacity="${f2(ac(f, f0 + 30, 8))}" transform="translate(${hx},${hy}) scale(${(1.6 * hs).toFixed(3)})"><path d="M0 28 C-60 -10 -34 -46 0 -18 C34 -46 60 -10 0 28Z" fill="${on ? '#FF6B5E' : 'none'}" stroke="${WHITE}" stroke-width="7" stroke-linejoin="round"/></g>`;
+  if (td >= 4 && td < 16) for (let i = 0; i < 6; i++) { const a = i * P / 3, r = 80 + td * 9; g += `<circle cx="${f2(hx + r * cos(a))}" cy="${f2(hy + r * sin(a))}" r="${f2(10 - td * .5)}" fill="${GOLD}"/>`; }
+  return g;
+}
+const SIRA = Object.keys(SAHNE);
+const aralik = ad => { const i = SIRA.indexOf(ad), b = a => a === 'hook' ? 0 : T.seg[a].start - 10; return [b(ad), SIRA[i + 1] ? b(SIRA[i + 1]) : T.total + 30]; };
+const W = 16;
+window.renderFrame = function (f) {
+  let g = '', clip = '', ust = '';
+  SIRA.forEach((ad, i) => {
+    const [b, s] = aralik(ad);
+    if (f < b || f > s + W) return;
+    // geçiş: ay konumundan büyüyen daire (iris); eski sahne altta kalır
+    const ui = i ? EASE.dolly(klamp((f - b) / W)) : 1;
+    if (ui <= 0) return;
+    const sonraki = SIRA[i + 1] && f > s;
+    const r = ui * 1900;
+    clip += `<clipPath id="c${i}"><circle cx="870" cy="300" r="${f2(r)}"/></clipPath>`;
+    g += `<g clip-path="url(#c${i})">${SAHNE[ad](f)}${EV[ad] ? tel(f, 170, 1720, EV[ad]) : ''}</g>`;
+    if (i && ui > 0 && ui < 1) ust += `<circle cx="870" cy="300" r="${f2(r)}" fill="none" stroke="${GOLD}" stroke-width="14"/><circle cx="870" cy="300" r="${f2(Math.max(0, r - 26))}" fill="none" stroke="${KHAKI}" stroke-width="4" opacity=".6"/>`;
+  });
+  $('clips').innerHTML = clip; $('sahne').innerHTML = g; $('ust').innerHTML = ust;
+  altyazi2(f, $('alt'));
+};
+function altyazi2(f, el) {
+  const cp = T.caption(f), tt = f / FPS;
+  if (!cp) { el.innerHTML = ''; el.style.display = 'none'; return; }
+  el.style.display = 'inline-block';
+  const seg = T.timing.words.find(y => y.start >= cp.start - 0.01).seg;
+  const ws = T.timing.words.filter(x => x.start >= cp.start - 0.01 && x.start < cp.end && x.seg === seg);
+  let i = 0;
+  el.innerHTML = cp.lines.map(line => line.split(' ').map(() => {
+    const x = ws[i++]; if (!x) return '';
+    const col = tt < x.start ? '#8A93AD' : tt < x.end + 0.05 ? '#FFC94A' : '#FFFFFF';
+    return `<span style="color:${col}">${x.w}</span>`;
+  }).join(' ')).join('<br>');
+}
+</script>
+</body>
+</html>
