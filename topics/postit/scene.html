@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../engine/fonts/fonts.css">
+<style>
+  /* STİL KARTI: defter kâğıdı ızgarası, sevimli sarı yapışkan not karakteri + tepki veren kupa */
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#1B6FD1}
+  svg{position:absolute;inset:0}
+  #alt-w{position:absolute;left:0;right:0;top:100px;display:flex;justify-content:center}
+  #alt{display:inline-block;max-width:940px;font:500 62px/1.22 'Fredoka';color:#FFFFFF;text-align:center;background:rgba(8,14,40,.84);border-radius:56px;padding:26px 48px 30px}
+  .is{font-family:'Fredoka';font-weight:600}
+  .px{font-family:'Fredoka';font-weight:500}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <filter id="bulanik"><feGaussianBlur stdDeviation="9"/></filter>
+    <g id="clips"></g>
+  </defs>
+  <g id="sahne"></g><g id="ust"></g>
+</svg>
+<div id="alt-w"><div id="alt"></div></div>
+<script src="../../engine/lib.js"></script>
+<script src="../../engine/cute.js"></script>
+<script src="../../engine/vinyet.js"></script>
+<script>
+window.FONTS = ['600 60px "Fredoka"', '500 60px "Fredoka"'];
+const INK = '#1B2340', CORAL = '#FF6B5E', GOLD = '#FFC94A', KHAKI = '#FFF3DC', WHITE = '#FFFFFF', TEAL = '#1E9E9A', PURP = '#7B5CFF', PINK = '#FF9E9E', SKIN = '#FFD9B8', SEPIA = '#C99A66', XR = '#8FD3FF';
+const c = cue, ac = (f, f0, d = 8) => f < f0 ? 0 : klamp((f - f0) / d);
+const yazi = (txt, x, y, s, o = {}) => `<text x="${f2(x)}" y="${f2(y)}" class="${o.cls || 'is'}" font-size="${s}" fill="${o.renk || KHAKI}" text-anchor="${o.a || 'middle'}" letter-spacing="${o.ls ?? 1}" opacity="${f2(o.op ?? 1)}" ${o.st ? `stroke="${o.st}" stroke-width="${s * .14}" paint-order="stroke" stroke-linejoin="round"` : ''}>${txt}</text>`;
+const kazi = (f, f0, ic, x = 540, y = 960, d = 8) => f < f0 ? '' : `<g opacity="${f2(ac(f, f0, d * .6))}" transform="translate(${x},${y}) scale(${(1 + .06 * (1 - EASE.dolly(ac(f, f0, d)))).toFixed(3)}) translate(${-x},${-y})">${ic}</g>`;
+const zip = (f, f0, ic, x, y) => f < f0 ? '' : `<g transform="translate(${x},${y}) scale(${backOut((f - f0) / 12).toFixed(3)}) translate(${-x},${-y})">${ic}</g>`;
+const plaka = (f, f0, txt, x, y, s = 84, renk = GOLD, yr = INK, rot = 0) => f < f0 ? '' : zip(f, f0, `<g transform="rotate(${rot} ${x} ${y})"><rect x="${f2(x - txt.length * s * .27 - 40)}" y="${f2(y - s * .82)}" width="${f2(txt.length * s * .54 + 80)}" height="${f2(s * 1.15)}" rx="${s * .3}" fill="${renk}" stroke="${INK}" stroke-width="8"/>${yazi(txt, x, y + s * .06, s, { renk: yr, ls: 2 })}</g>`, x, y);
+const strike = (f, f0, x0, y0, x1, y1) => f < f0 ? '' : `<path d="M${x0} ${y0} L${f2(x0 + (x1 - x0) * EASE.dolly(ac(f, f0, 8)))} ${f2(y0 + (y1 - y0) * EASE.dolly(ac(f, f0, 8)))}" stroke="${CORAL}" stroke-width="22" stroke-linecap="round"/>`;
+
+// ---- ağız tipleri ----
+function agiz(m) {
+  if (m === 'flat') return `<path d="M-34 0 H34" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  if (m === 'small') return `<path d="M-14 0 H14" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  if (m === 'o') return `<circle r="13" fill="${INK}"/><circle r="6" fill="#C2465A"/>`;
+  if (m === 'grin') return `<path d="M-62 -10 Q0 90 62 -10Z" fill="${INK}"/><path d="M-54 -6 H54 Q50 14 40 16 H-40 Q-50 14 -54 -6Z" fill="${WHITE}"/><path d="M-26 50 Q0 62 26 50 Q0 40 -26 50Z" fill="${CORAL}"/>`;
+  if (m === 'ch') return `<rect x="-36" y="-12" width="72" height="32" rx="16" fill="${INK}"/><rect x="-30" y="-8" width="60" height="12" rx="4" fill="${WHITE}"/>`;
+  if (m === 'ee') return `<path d="M-70 -8 Q0 46 70 -8 Q0 12 -70 -8Z" fill="${INK}"/><path d="M-60 -4 Q0 14 60 -4 Q0 26 -60 -4Z" fill="${WHITE}"/>`;
+  return `<path d="M-40 -6 Q0 40 40 -6" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`; // smile
+}
+// ---- poz veren karakter (imza öğe): yuvarlak kafa, iri göz, allık, bıyık, silindir şapka ----
+function sitter(f, x, y, s, o = {}) {
+  const bl = (f % 110) < 5 ? .1 : 1, sep = o.sepia;
+  const sk = sep ? '#E8C9A0' : SKIN, suit = sep ? '#6B5236' : INK, hat = sep ? '#4A3824' : INK;
+  let g = `<path d="M-190 330 Q-200 150 -90 120 H90 Q200 150 190 330Z" fill="${suit}"/><path d="M-40 120 L0 210 L40 120Z" fill="${WHITE}"/><path d="M-22 150 L0 175 L22 150 L0 140Z" fill="${sep ? '#8C2F2F' : CORAL}"/>`;
+  g += `<circle cy="-20" r="150" fill="${sk}" stroke="${INK}" stroke-width="${sep ? 0 : 7}"/>`;
+  g += `<ellipse cx="-150" cy="-10" rx="22" ry="32" fill="${sk}"/><ellipse cx="150" cy="-10" rx="22" ry="32" fill="${sk}"/>`;
+  for (const sg of [-1, 1]) g += `<g transform="translate(${sg * 55},-45) scale(1,${bl})"><ellipse rx="30" ry="34" fill="${WHITE}"/><circle cx="${o.look || 0}" cy="4" r="17" fill="${INK}"/><circle cx="${(o.look || 0) - 6}" cy="-4" r="6" fill="${WHITE}"/></g>`;
+  g += `<path d="M${-85} -100 l50 ${o.brow || 0} M85 -100 l-50 ${o.brow || 0}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  if (!sep) g += `<ellipse cx="-95" cy="30" rx="24" ry="14" fill="${PINK}" opacity=".8"/><ellipse cx="95" cy="30" rx="24" ry="14" fill="${PINK}" opacity=".8"/>`;
+  g += `<g transform="translate(0,70)">${agiz(o.m || 'flat')}</g>`;
+  if (o.must !== false) g += `<path d="M0 30 Q-40 10 -78 40 Q-40 30 0 44 Q40 30 78 40 Q40 10 0 30Z" fill="${sep ? '#4A3824' : '#5B3A22'}"/>`;
+  g += o.bowler ? `<ellipse cx="0" cy="-160" rx="135" ry="20" fill="${hat}"/><path d="M-88 -160 Q-88 -295 0 -295 Q88 -295 88 -160Z" fill="${hat}"/><rect x="-88" y="-205" width="176" height="22" fill="${CORAL}"/>` : `<rect x="-120" y="-175" width="240" height="22" rx="10" fill="${hat}"/><rect x="-80" y="-330" width="160" height="165" rx="14" fill="${hat}"/><rect x="-80" y="-205" width="160" height="22" fill="${sep ? '#8C2F2F' : CORAL}"/>`;
+  return at(x, y, s, g);
+}
+const NOTE = '#FFE45C';
+function bg(f, ton = 0) {
+  const A = [['#3CC8E8', '#1B6FD1'], ['#FF7EB6', '#C23B9B'], ['#9B8CFF', '#5136C9'], ['#5FE0A5', '#12936B']][ton];
+  let g = `<defs><radialGradient id="bg${ton}" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="${A[0]}"/><stop offset="1" stop-color="${A[1]}"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#bg${ton})"/>`;
+  g += `<path d="${Array.from({ length: 28 }, (_, k) => `M${k * 40} 0V1920`).join('')}${Array.from({ length: 48 }, (_, k) => `M0 ${k * 40}H1080`).join('')}" stroke="${WHITE}" stroke-width="2" opacity=".12"/>`;
+  for (let k = 0; k < 9; k++) g += `<circle cx="34" cy="${150 + k * 200}" r="22" fill="#0A1B3A" opacity=".35"/><circle cx="1046" cy="${150 + k * 200}" r="22" fill="#0A1B3A" opacity=".35"/>`;
+  for (let k = 0; k < 12; k++) { const x = 100 + rastgele(k * 5) * 880, y = (rastgele(k * 5 + 1) * 1900 + f * (.4 + rastgele(k * 5 + 2))) % 1900; g += `<rect x="${f2(x)}" y="${f2(y)}" width="26" height="26" rx="4" fill="${NOTE}" opacity=".28" transform="rotate(${f2(rastgele(k) * 40 - 20)} ${f2(x)} ${f2(y)})"/>`; }
+  return g + `<path d="M0 1580 Q540 1520 1080 1580 V1920 H0Z" fill="#0A1B3A" opacity=".25"/>`;
+}
+const flash = (f, burst) => burst > 0 ? `<rect width="1080" height="1920" fill="${WHITE}" opacity="${f2(.85 * (1 - burst))}"/>` : '';
+// imza karakter: sarı yapışkan not, kıvrılan köşe
+const noteChar = (f, x, y, s, o = {}) => {
+  const bl = (f % 100) < 5 ? .1 : 1, m = o.mood || 'smile', pl = o.peel ?? .35 + .05 * sin(f * .1), c0 = 190 - 150 * pl;
+  let g = `<rect x="-190" y="-190" width="380" height="380" rx="16" fill="#0A1B3A" opacity=".25" transform="translate(10,16)"/><path d="M-190 -190 H190 V${f2(c0)} L${f2(c0)} 190 H-190Z" fill="${NOTE}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><rect x="-190" y="-190" width="380" height="64" fill="#FFCF1F" opacity=".55"/>`;
+  g += `<path d="M190 ${f2(c0)} L${f2(c0)} 190 L${f2(c0 + 150 * pl * .35)} ${f2(c0 + 150 * pl * .35)}Z" fill="#E0B400" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  for (const sg of [-1, 1]) g += `<g transform="translate(${sg * 66},-20) scale(1,${bl})"><ellipse rx="34" ry="40" fill="${WHITE}" stroke="${INK}" stroke-width="6"/><circle cx="${o.look || 0}" cy="4" r="19" fill="${INK}"/><circle cx="${(o.look || 0) - 6}" cy="-6" r="7" fill="${WHITE}"/></g>`;
+  g += `<ellipse cx="-110" cy="52" rx="24" ry="14" fill="${PINK}"/><ellipse cx="110" cy="52" rx="24" ry="14" fill="${PINK}"/><g transform="translate(0,78) scale(.85)">${agiz(m)}</g>`;
+  return at(x, y + 3 * sin(f * .1), s, `<g transform="rotate(${o.rot || 0})">${g}</g>`);
+};
+function guy(f, x, y, s, o = {}) {
+  const bl = (f % 100) < 5 ? .1 : 1, HAIR = o.hair || '#4A3220';
+  let g = `<path d="M-185 330 Q-195 150 -90 120 H90 Q195 150 185 330Z" fill="${o.coat || WHITE}" stroke="${INK}" stroke-width="6"/><path d="M-50 120 L0 200 L50 120Z" fill="${o.collar || '#9FD8F5'}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  g += `<circle cy="-5" r="140" fill="${SKIN}" stroke="${INK}" stroke-width="7"/><path d="M-142 -30 Q-130 -150 0 -150 Q130 -150 142 -30 Q100 -92 0 -90 Q-100 -92 -142 -30Z" fill="${HAIR}"/>`;
+  for (const sg of [-1, 1]) g += `<g transform="translate(${sg * 52},-28) scale(1,${bl})"><ellipse rx="22" ry="26" fill="${WHITE}"/><circle cx="${o.look || 0}" cy="3" r="13" fill="${INK}"/><circle cx="${(o.look || 0) - 5}" cy="-4" r="5" fill="${WHITE}"/></g>`;
+  if (o.glasses) for (const sg of [-1, 1]) g += `<circle cx="${sg * 52}" cy="-28" r="42" fill="none" stroke="${INK}" stroke-width="6"/>`;
+  if (o.goggles) g += `<rect x="-120" y="-120" width="240" height="46" rx="22" fill="#8FD3FF" stroke="${INK}" stroke-width="6" opacity=".95"/>`;
+  g += `<ellipse cx="-92" cy="32" rx="22" ry="13" fill="${PINK}" opacity=".8"/><ellipse cx="92" cy="32" rx="22" ry="13" fill="${PINK}" opacity=".8"/><g transform="translate(0,62)">${agiz(o.m || 'smile')}</g>`;
+  return at(x, y, s, g);
+}
+const mug = (f, x, y, bal, s = 1.3) => {
+  const b = 6 * sin(f * .12), bl = (f % 90) < 5 ? .15 : 1;
+  let g = `<g transform="translate(${x},${f2(y + b)}) scale(${s})"><path d="M52 -30 Q100 -30 100 10 Q100 50 52 50" fill="none" stroke="${INK}" stroke-width="12"/><rect x="-60" y="-60" width="116" height="130" rx="18" fill="${CORAL}" stroke="${INK}" stroke-width="6"/><g transform="translate(-2,0) scale(1,${bl})"><circle cx="-20" r="9" fill="${INK}"/><circle cx="18" r="9" fill="${INK}"/><circle cx="-23" cy="-3" r="3" fill="${WHITE}"/><circle cx="15" cy="-3" r="3" fill="${WHITE}"/></g><ellipse cx="-34" cy="22" rx="9" ry="6" fill="${PINK}"/><ellipse cx="32" cy="22" rx="9" ry="6" fill="${PINK}"/><path d="M-12 22 Q-2 33 8 22" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-20 -75 q-12 -20 0 -36 M10 -75 q-12 -20 0 -36" stroke="${WHITE}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/></g>`;
+  if (bal) g += `<g transform="translate(${x + 120},${f2(y - 120 + b)}) scale(1.3)"><rect x="-56" y="-36" width="112" height="64" rx="28" fill="${WHITE}" stroke="${INK}" stroke-width="4"/><path d="M-20 26 l-8 22 l26 -22Z" fill="${WHITE}"/>${yazi(bal, 0, 14, 44, { renk: INK })}</g>`;
+  return g;
+};
+const EV = { hook: '?', silver: '!', years: '...', fry: '♪', idea: '!?', boise: 'free?', launch: '!' };
+const bottle = (x, y, s, mood) => at(x, y, s, `<rect x="-90" y="-120" width="180" height="230" rx="40" fill="${WHITE}" stroke="${INK}" stroke-width="8"/><rect x="-50" y="-190" width="100" height="80" rx="16" fill="#FF8A3D" stroke="${INK}" stroke-width="8"/><rect x="-90" y="-20" width="180" height="70" fill="#FF8A3D" opacity=".9"/><circle cx="-30" cy="-60" r="11" fill="${INK}"/><circle cx="30" cy="-60" r="11" fill="${INK}"/>${mood === 'sad' ? `<path d="M-26 -22 Q0 -42 26 -22" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>` : `<path d="M-26 -30 Q0 -8 26 -30" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>`}` + yazi('GLUE', 0, 25, 52, { renk: WHITE, st: INK }));
+const book = (x, y, s) => at(x, y, s, `<path d="M-300 -180 Q-150 -220 0 -170 Q150 -220 300 -180 V190 Q150 150 0 200 Q-150 150 -300 190Z" fill="#F4ECD8" stroke="${INK}" stroke-width="8"/><path d="M0 -170 V200" stroke="${INK}" stroke-width="6"/>${[0, 1, 2, 3, 4].map(i => `<path d="M-240 ${-100 + i * 50} H-60 M60 ${-100 + i * 50} H240" stroke="#B9AE96" stroke-width="12" stroke-linecap="round"/>`).join('')}`);
+const SAHNE = {
+  hook(f) {
+    const inv = c('hook', 'invented'), no = c('hook', 'not'), gl = c('hook', 'glue'), fa = c('hook', 'failed');
+    let g = bg(f, 0);
+    g += f < no ? yazi('ON PURPOSE?', 540, 560, 150, { renk: WHITE, st: INK }) : yazi(f < gl ? 'NOT REALLY' : 'A GLUE THAT FAILED', 540, 560, f < gl ? 150 : 96, { renk: GOLD, st: INK });
+    g += noteChar(f, f >= gl ? 400 : 540, 1060, 1.0, { mood: f < no ? 'smile' : 'o', look: f < no ? 0 : 8 });
+    if (f >= no && f < gl) g += strike(f, no, 300, 760, 780, 1320);
+    if (f >= gl) g += zip(f, gl, bottle(820, 1250, 1.2, f >= fa ? 'sad' : 'happy'), 820, 1250);
+    if (f >= fa) g += plaka(f, fa, 'FAILED', 820, 1560, 90, CORAL, WHITE, -8);
+    return g;
+  },
+  silver(f) {
+    const y68 = c('silver', '1968'), m3 = c('silver', '3m'), st = c('silver', 'strong'), ba = c('silver', 'barely'), stk = c('silver', 'stuck');
+    let g = bg(f, 1);
+    g += zip(f, y68, `<g transform="rotate(-3 540 520)"><rect x="350" y="430" width="380" height="140" rx="28" fill="${GOLD}" stroke="${INK}" stroke-width="8"/>${yazi('1968', 540, 535, 110, { renk: INK })}</g>`, 540, 500);
+    g += kazi(f, m3, yazi('3M CHEMIST', 540, 680, 70, { renk: WHITE, st: INK }), 540, 650);
+    g += zip(f, m3, guy(f, 380, 1130, 1.0, { goggles: true, hair: '#B8B8C8', m: f >= ba ? 'o' : 'smile' }), 380, 1130);
+    g += `<g transform="translate(790,1180)"><path d="M-30 -140 H30 V-50 L110 90 Q125 130 80 130 H-80 Q-125 130 -110 90 L-30 -50Z" fill="#BDEBFF" stroke="${INK}" stroke-width="8"/><path d="M-70 40 L70 40 L105 100 Q115 120 85 120 H-85 Q-115 120 -105 100Z" fill="#2EB872" opacity=".9"/></g>`;
+    const lv = f < st ? 0 : f < ba ? EASE.dolly(ac(f, st, 18)) : 1 - .93 * EASE.dolly(ac(f, ba, 10));
+    if (f >= st) g += yazi('STICK POWER', 620, 1560, 48, { cls: 'px', renk: WHITE, st: INK }) + `<rect x="300" y="1590" width="640" height="76" rx="38" fill="${WHITE}" stroke="${INK}" stroke-width="7"/><rect x="306" y="1596" width="${f2(Math.max(10, 628 * lv))}" height="64" rx="32" fill="${f < ba ? '#2EB872' : CORAL}"/>`;
+    if (f >= stk) g += plaka(f, stk, 'BARELY STUCK', 620, 1790, 70, CORAL, WHITE, -3);
+    return g;
+  },
+  years(f) {
+    const fi = c('years', 'five'), no = c('years', 'nobody'), so = c('years', 'solution'), pr = c('years', 'problem');
+    let g = bg(f, 2) + kazi(f, fi, yazi('5 YEARS', 540, 560, 150, { renk: GOLD, st: INK }), 540, 520);
+    for (let i = 0; i < 5; i++) g += zip(f, fi + 4 + i * 10, `<g transform="translate(${180 + i * 180},880)"><rect x="-70" y="-85" width="140" height="170" rx="16" fill="${WHITE}" stroke="${INK}" stroke-width="7"/><rect x="-70" y="-85" width="140" height="48" rx="16" fill="${CORAL}" stroke="${INK}" stroke-width="7"/>${yazi('YR ' + (i + 1), 0, -50, 36, { renk: WHITE })}${yazi('?', 0, 52, 80, { renk: INK })}</g>`, 180 + i * 180, 880);
+    g += noteChar(f, 540, 1230, .75, { mood: 'flat', rot: f >= no ? 4 * sin(f * .15) : 0, peel: .2 });
+    if (f >= no) g += zip(f, no, yazi('? ?', 250, 1100, 120, { renk: WHITE, st: INK }) + yazi('?', 850, 1150, 120, { renk: WHITE, st: INK }), 540, 1120);
+    if (f >= so) g += zip(f, so, `<g transform="translate(380,1520) rotate(-3)"><rect x="-240" y="-60" width="480" height="120" rx="30" fill="${GOLD}" stroke="${INK}" stroke-width="7"/>${yazi('SOLUTION', 0, 20, 70, { renk: INK })}</g>`, 380, 1520);
+    if (f >= pr) g += zip(f, pr, `<g transform="translate(790,1690) rotate(3)"><rect x="-200" y="-60" width="400" height="120" rx="30" fill="${CORAL}" stroke="${INK}" stroke-width="7"/>${yazi('PROBLEM: ???', 0, 20, 56, { renk: WHITE })}</g>`, 790, 1690);
+    return g;
+  },
+  fry(f) {
+    const ar = c('fry', 'art'), bk = c('fry', 'bookmarks'), fa = c('fry', 'falling'), ch = c('fry', 'church'), hy = c('fry', 'hymnal');
+    let g = bg(f, 3);
+    g += kazi(f, ar, yazi('ART FRY', 540, 560, 130, { renk: WHITE, st: INK }), 540, 520);
+    if (f >= ch) g += plaka(f, ch, 'CHURCH CHOIR', 540, 740, 84, GOLD, INK, -3);
+    g += guy(f, 340, 1220, 1.0, { hair: '#4A3220', coat: '#7B3FBF', collar: WHITE, m: f >= fa ? 'o' : 'grin', look: f >= fa ? 10 : 0 });
+    g += zip(f, ar, book(790, 1420, .8), 790, 1420);
+    const k = f < fa ? 0 : EASE.dolly(klamp((f - fa) / 40));
+    g += zip(f, bk, `<g transform="translate(${f2(790 + 40 + 60 * k)},${f2(1190 + 380 * k * k)}) rotate(${f2(40 * k)})"><rect x="-26" y="-130" width="52" height="220" rx="8" fill="${WHITE}" stroke="${INK}" stroke-width="6"/><path d="M-26 90 L0 60 L26 90Z" fill="${CORAL}"/></g>`, 830, 1250);
+    if (f >= fa) g += [0, 1, 2].map(i => yazi('♪', 150 + i * 330, 880 + 16 * sin(f * .1 + i), 90, { renk: WHITE, st: INK, op: .9 })).join('');
+    return g;
+  },
+  idea(f) {
+    const re = c('idea', 'remembered'), we = c('idea', 'weak'), bm = c('idea', 'bookmark'), sk = c('idea', 'sticks'), pe = c('idea', 'peels'), cl = c('idea', 'clean');
+    let g = bg(f, 0);
+    g += kazi(f, we, yazi('WEAK GLUE', 540, 560, 140, { renk: GOLD, st: INK }), 540, 520);
+    g += guy(f, 250, 980, .62, { hair: '#4A3220', coat: '#7B3FBF', collar: WHITE, m: 'grin' });
+    if (f >= re) g += zip(f, re, `<g transform="translate(250,650)"><circle r="62" fill="${GOLD}" stroke="${INK}" stroke-width="8"/><rect x="-26" y="56" width="52" height="40" rx="8" fill="#B8C4D6" stroke="${INK}" stroke-width="6"/>${[0, 1, 2, 3, 4].map(i => `<path d="M0 -90 V-130" stroke="${GOLD}" stroke-width="10" stroke-linecap="round" transform="rotate(${-80 + i * 40})"/>`).join('')}</g>`, 250, 650);
+    g += book(600, 1360, 1.05);
+    if (f >= bm) {
+      const dr = EASE.dolly(klamp((f - bm) / 20)), pl = f < pe ? 0 : EASE.dolly(klamp((f - pe) / 16)), st = f >= sk ? 1 : 0;
+      const nx = 780 + 300 * pl, ny = f < sk ? 900 + 330 * dr : 1230 - 120 * pl, rt = 6 + 36 * pl;
+      g += `<g transform="translate(${f2(nx)},${f2(ny)}) rotate(${f2(rt)})"><rect x="-80" y="-80" width="160" height="160" rx="10" fill="${NOTE}" stroke="${INK}" stroke-width="6"/><rect x="-80" y="-80" width="160" height="28" fill="#FFCF1F" opacity=".6"/></g>`;
+    }
+    if (f >= sk && f < pe) g += plaka(f, sk, 'STICKS', 620, 1740, 90, '#2EB872', WHITE, -3);
+    if (f >= pe && f < cl) g += plaka(f, pe, 'PEELS OFF', 620, 1740, 90, GOLD, INK, 3);
+    if (f >= cl) g += plaka(f, cl, 'CLEAN ✓', 620, 1740, 90, '#2EB872', WHITE, -3);
+    return g;
+  },
+  boise(f) {
+    const ea = c('boise', 'early'), fl = c('boise', 'flopped'), y78 = c('boise', '1978'), ha = c('boise', 'handed'), fr = c('boise', 'free'), bo = c('boise', 'boise');
+    let g = bg(f, 1);
+    g += f < y78 ? kazi(f, ea, yazi('EARLY TESTS', 540, 560, 120, { renk: WHITE, st: INK }), 540, 520) : zip(f, y78, `<g transform="rotate(-3 540 520)"><rect x="350" y="430" width="380" height="140" rx="28" fill="${GOLD}" stroke="${INK}" stroke-width="8"/>${yazi('1978', 540, 535, 110, { renk: INK })}</g>`, 540, 500);
+    if (f < ha) {
+      const dn = EASE.dolly(ac(f, fl, 16));
+      g += `<g transform="translate(540,1130)"><rect x="-340" y="-230" width="680" height="480" rx="30" fill="${WHITE}" stroke="${INK}" stroke-width="8"/>${[0, 1, 2, 3].map(i => `<rect x="${-260 + i * 140}" y="${f2(190 - (200 - i * 45) * (1 - .8 * dn) )}" width="100" height="${f2((200 - i * 45) * (1 - .8 * dn))}" rx="10" fill="${dn > .5 ? CORAL : '#2EB872'}"/>`).join('')}${yazi('SALES', 0, -150, 56, { renk: INK })}</g>`;
+      if (f >= fl) g += plaka(f, fl, 'FLOP', 540, 1130, 150, CORAL, WHITE, -8);
+    } else {
+      for (let i = 0; i < 6; i++) { const x = 230 + (i % 3) * 310, y = 1000 + Math.floor(i / 3) * 290; g += zip(f, ha + i * 4, `<g transform="translate(${x},${y}) rotate(${(i % 2 ? 6 : -6)})"><rect x="-110" y="-110" width="220" height="220" rx="12" fill="${NOTE}" stroke="${INK}" stroke-width="7"/><rect x="-110" y="-110" width="220" height="36" fill="#FFCF1F" opacity=".6"/><circle cx="-36" cy="-4" r="9" fill="${INK}"/><circle cx="36" cy="-4" r="9" fill="${INK}"/><path d="M-28 30 Q0 54 28 30" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/></g>`, x, y); }
+    }
+    if (f >= fr) g += plaka(f, fr, 'FREE SAMPLES', 620, 1590, 80, CORAL, WHITE, -3);
+    if (f >= bo) g += zip(f, bo, `<g transform="translate(620,1770)"><rect x="-300" y="-60" width="600" height="120" rx="16" fill="#2F6FDE" stroke="${WHITE}" stroke-width="8"/>${yazi('BOISE, IDAHO', 0, 24, 70, { renk: WHITE, ls: 3 })}</g>`, 620, 1770);
+    return g;
+  },
+  launch(f) {
+    const ab = c('launch', 'about'), ni = c('launch', 'ninety'), bu = c('launch', 'buy'), y80 = c('launch', '1980'), nw = c('launch', 'nationwide');
+    let g = bg(f, 2);
+    const p = EASE.dolly(ac(f, ni, 30)) * .9, C = 2 * P * 220;
+    g += `<g transform="translate(540,900) rotate(-90)"><circle r="220" fill="none" stroke="${WHITE}" stroke-width="60" opacity=".3"/><circle r="220" fill="none" stroke="#2EB872" stroke-width="60" stroke-linecap="round" stroke-dasharray="${f2(C * p)} ${f2(C)}"/></g>`;
+    g += yazi(Math.round(p * 100) + '%', 540, 930, 150, { renk: WHITE, st: INK }) + kazi(f, ab, yazi('WOULD BUY IT', 540, 560, 110, { renk: GOLD, st: INK }), 540, 520);
+    if (f >= bu) g += plaka(f, bu, 'WOULD BUY', 620, 1330, 80, '#2EB872', WHITE, -3);
+    if (f >= y80) g += zip(f, y80, `<g transform="rotate(-3 620 1530)"><rect x="380" y="1450" width="480" height="150" rx="30" fill="${GOLD}" stroke="${INK}" stroke-width="8"/>${yazi('1980', 620, 1560, 110, { renk: INK })}</g>`, 620, 1520);
+    if (f >= nw) { for (let i = 0; i < 14; i++) { const x = 100 + rastgele(i * 3) * 880, y = ((f - nw) * (6 + rastgele(i) * 5) + rastgele(i * 3 + 1) * 900) % 1900; g += `<rect x="${f2(x)}" y="${f2(y)}" width="70" height="70" rx="6" fill="${NOTE}" stroke="${INK}" stroke-width="4" transform="rotate(${f2(rastgele(i + 40) * 60 - 30)} ${f2(x)} ${f2(y)})"/>`; } g += plaka(f, nw, 'NATIONWIDE', 620, 1740, 90, CORAL, WHITE, 2); }
+    return g;
+  },
+  son(f) {
+    const fa = c('son', 'favorite'), fl = c('son', 'failure'), fo = c('son', 'follow');
+    if (f >= fo - 6) return kapanis(f, fo - 6);
+    let g = bg(f, 0) + noteChar(f, 540, 1130, 1.15, { mood: f >= fl ? 'o' : 'grin', peel: f >= fl ? .5 : .3 });
+    g += kazi(f, fa, yazi('THE FAVORITE NOTE', 540, 560, 100, { renk: WHITE, st: INK }), 540, 530);
+    g += kazi(f, fl, yazi('STARTED AS A FAILURE', 540, 700, 80, { renk: GOLD, st: INK }), 540, 670);
+    return g + flash(f, f >= fl ? ac(f, fl, 14) : 0) + mug(f, 170, 1720, f >= fl ? '!' : ':)');
+  },
+};
+
+// kanal kapanış kartı: profil resmi zıplar, Follow'a dokunulur, kalp dolar (sabit, her videoda aynı)
+const TAP_F = () => c('son', 'daily') + 10;
+function kapanis(f, f0) {
+  const t = f - f0, k = backOut(t / 22), tap = TAP_F(), td = f - tap;
+  const sc = (.15 + .85 * k) * (1 + .015 * sin(t * .15)), rot = (1 - klamp(t / 24)) * -14 + 2.5 * sin(t * .1);
+  let g = `<defs><radialGradient id="tg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#2AB3B1"/><stop offset="1" stop-color="#0C5667"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#tg)"/>`;
+  g += `<g transform="translate(540,1000) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(3)})"><image href="img/pp.png" x="-380" y="-380" width="760" height="760" clip-path="inset(0 round 160px)"/></g>`;
+  g += kazi(f, f0 + 14, yazi('Follow for a weird', 540, 520, 84, { renk: WHITE }) + yazi('everyday truth daily.', 540, 620, 84, { renk: GOLD }), 540, 560);
+  const pr = td > 0 && td < 8 ? .9 : 1, on = td >= 4, bx = 400, by = 1560;
+  if (f >= f0 + 30) g += `<g opacity="${f2(ac(f, f0 + 30, 8))}" transform="translate(${bx},${by}) scale(${pr})"><rect x="-210" y="-62" width="420" height="124" rx="62" fill="${on ? WHITE : '#FF6B5E'}"/>${yazi(on ? 'Following ✓' : 'Follow', 0, 24, 66, { renk: on ? '#0C5667' : WHITE })}</g>`;
+  const hs = on ? 1 + .35 * Math.max(0, 1 - (td - 4) / 10) : 1, hx = 790, hy = 1560;
+  if (f >= f0 + 30) g += `<g opacity="${f2(ac(f, f0 + 30, 8))}" transform="translate(${hx},${hy}) scale(${(1.6 * hs).toFixed(3)})"><path d="M0 28 C-60 -10 -34 -46 0 -18 C34 -46 60 -10 0 28Z" fill="${on ? '#FF6B5E' : 'none'}" stroke="${WHITE}" stroke-width="7" stroke-linejoin="round"/></g>`;
+  if (td >= 4 && td < 16) for (let i = 0; i < 6; i++) { const a = i * P / 3, r = 80 + td * 9; g += `<circle cx="${f2(hx + r * cos(a))}" cy="${f2(hy + r * sin(a))}" r="${f2(10 - td * .5)}" fill="${GOLD}"/>`; }
+  return g;
+}
+const SIRA = Object.keys(SAHNE);
+const aralik = ad => { const i = SIRA.indexOf(ad), b = a => a === 'hook' ? 0 : T.seg[a].start - 10; return [b(ad), SIRA[i + 1] ? b(SIRA[i + 1]) : T.total + 30]; };
+const W = 16;
+window.renderFrame = function (f) {
+  let g = '', clip = '', ust = '';
+  SIRA.forEach((ad, i) => {
+    const [b, s] = aralik(ad);
+    if (f < b || f > s + W) return;
+    // geçiş: ay konumundan büyüyen daire (iris); eski sahne altta kalır
+    const ui = i ? EASE.dolly(klamp((f - b) / W)) : 1;
+    if (ui <= 0) return;
+    const sonraki = SIRA[i + 1] && f > s;
+    const r = ui * 1900;
+    clip += `<clipPath id="c${i}"><circle cx="870" cy="300" r="${f2(r)}"/></clipPath>`;
+    g += `<g clip-path="url(#c${i})">${SAHNE[ad](f)}${EV[ad] ? mug(f, 170, 1720, EV[ad]) : ''}</g>`;
+    if (i && ui > 0 && ui < 1) ust += `<circle cx="870" cy="300" r="${f2(r)}" fill="none" stroke="${GOLD}" stroke-width="14"/><circle cx="870" cy="300" r="${f2(Math.max(0, r - 26))}" fill="none" stroke="${KHAKI}" stroke-width="4" opacity=".6"/>`;
+  });
+  $('clips').innerHTML = clip; $('sahne').innerHTML = g; $('ust').innerHTML = ust;
+  altyazi2(f, $('alt'));
+};
+function altyazi2(f, el) {
+  const cp = T.caption(f), tt = f / FPS;
+  if (!cp) { el.innerHTML = ''; el.style.display = 'none'; return; }
+  el.style.display = 'inline-block';
+  const seg = T.timing.words.find(y => y.start >= cp.start - 0.01).seg;
+  const ws = T.timing.words.filter(x => x.start >= cp.start - 0.01 && x.start < cp.end && x.seg === seg);
+  let i = 0;
+  el.innerHTML = cp.lines.map(line => line.split(' ').map(() => {
+    const x = ws[i++]; if (!x) return '';
+    const col = tt < x.start ? '#8A93AD' : tt < x.end + 0.05 ? '#FFC94A' : '#FFFFFF';
+    return `<span style="color:${col}">${x.w}</span>`;
+  }).join(' ')).join('<br>');
+}
+</script>
+</body>
+</html>
