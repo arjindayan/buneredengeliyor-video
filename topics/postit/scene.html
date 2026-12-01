@@ -100,24 +100,24 @@ const bottle = (x, y, s, mood) => at(x, y, s, `<rect x="-90" y="-120" width="180
 const book = (x, y, s) => at(x, y, s, `<path d="M-300 -180 Q-150 -220 0 -170 Q150 -220 300 -180 V190 Q150 150 0 200 Q-150 150 -300 190Z" fill="#F4ECD8" stroke="${INK}" stroke-width="8"/><path d="M0 -170 V200" stroke="${INK}" stroke-width="6"/>${[0, 1, 2, 3, 4].map(i => `<path d="M-240 ${-100 + i * 50} H-60 M60 ${-100 + i * 50} H240" stroke="#B9AE96" stroke-width="12" stroke-linecap="round"/>`).join('')}`);
 const SAHNE = {
   hook(f) {
-    const inv = c('hook', 'invented'), no = c('hook', 'not'), gl = c('hook', 'glue'), fa = c('hook', 'failed');
+    const wa = c('hook', 'wanted'), stg = c('hook', 'strongest'), wk = c('hook', 'weakest'), be = c('hook', 'became'), po = c('hook', 'postit');
+    const lv = f < stg ? 0 : f < wk ? EASE.dolly(ac(f, stg, 18)) : 1 - .93 * EASE.dolly(ac(f, wk, 10));
     let g = bg(f, 0);
-    g += f < no ? yazi('ON PURPOSE?', 540, 560, 150, { renk: WHITE, st: INK }) : yazi(f < gl ? 'NOT REALLY' : 'A GLUE THAT FAILED', 540, 560, f < gl ? 150 : 96, { renk: GOLD, st: INK });
-    g += noteChar(f, f >= gl ? 400 : 540, 1060, 1.0, { mood: f < no ? 'smile' : 'o', look: f < no ? 0 : 8 });
-    if (f >= no && f < gl) g += strike(f, no, 300, 760, 780, 1320);
-    if (f >= gl) g += zip(f, gl, bottle(820, 1250, 1.2, f >= fa ? 'sad' : 'happy'), 820, 1250);
-    if (f >= fa) g += plaka(f, fa, 'FAILED', 820, 1560, 90, CORAL, WHITE, -8);
+    g += f < wk ? yazi('STRONGEST GLUE EVER', 540, 560, 74, { renk: WHITE, st: INK }) : f < be ? yazi('THE WEAKEST ONE', 540, 560, 110, { renk: GOLD, st: INK }) : yazi('THE POST-IT', 540, 560, 130, { renk: GOLD, st: INK });
+    g += bottle(f >= be ? 330 : 540, 1050, f >= be ? 1.1 : 1.5, f >= wk ? 'sad' : 'happy');
+    if (f >= stg) g += yazi('STICK POWER', 540, 1480, 48, { cls: 'px', renk: WHITE, st: INK }) + `<rect x="200" y="1510" width="680" height="76" rx="38" fill="${WHITE}" stroke="${INK}" stroke-width="7"/><rect x="206" y="1516" width="${f2(Math.max(10, 668 * lv))}" height="64" rx="32" fill="${f < wk ? '#2EB872' : CORAL}"/>`;
+    if (f >= be) g += zip(f, be, `<path d="M480 1050 H600 M560 1005 L610 1050 L560 1095" stroke="${WHITE}" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`, 540, 1050) + zip(f, po, noteChar(f, 800, 1050, .85, { mood: 'grin' }), 800, 1050);
     return g;
   },
   silver(f) {
-    const y68 = c('silver', '1968'), m3 = c('silver', '3m'), st = c('silver', 'strong'), ba = c('silver', 'barely'), stk = c('silver', 'stuck');
+    const y68 = c('silver', '1968'), m3 = c('silver', 'chemist'), st = c('silver', 'mixed'), ba = c('silver', 'barely'), stk = c('silver', 'stuck');
     let g = bg(f, 1);
     g += zip(f, y68, `<g transform="rotate(-3 540 520)"><rect x="350" y="430" width="380" height="140" rx="28" fill="${GOLD}" stroke="${INK}" stroke-width="8"/>${yazi('1968', 540, 535, 110, { renk: INK })}</g>`, 540, 500);
     g += kazi(f, m3, yazi('3M CHEMIST', 540, 680, 70, { renk: WHITE, st: INK }), 540, 650);
     g += zip(f, m3, guy(f, 380, 1130, 1.0, { goggles: true, hair: '#B8B8C8', m: f >= ba ? 'o' : 'smile' }), 380, 1130);
     g += `<g transform="translate(790,1180)"><path d="M-30 -140 H30 V-50 L110 90 Q125 130 80 130 H-80 Q-125 130 -110 90 L-30 -50Z" fill="#BDEBFF" stroke="${INK}" stroke-width="8"/><path d="M-70 40 L70 40 L105 100 Q115 120 85 120 H-85 Q-115 120 -105 100Z" fill="#2EB872" opacity=".9"/></g>`;
     const lv = f < st ? 0 : f < ba ? EASE.dolly(ac(f, st, 18)) : 1 - .93 * EASE.dolly(ac(f, ba, 10));
-    if (f >= st) g += yazi('STICK POWER', 620, 1560, 48, { cls: 'px', renk: WHITE, st: INK }) + `<rect x="300" y="1590" width="640" height="76" rx="38" fill="${WHITE}" stroke="${INK}" stroke-width="7"/><rect x="306" y="1596" width="${f2(Math.max(10, 628 * lv))}" height="64" rx="32" fill="${f < ba ? '#2EB872' : CORAL}"/>`;
+    if (f >= st) g += yazi(f < ba ? 'GOAL: SUPER STRONG' : 'RESULT', 620, 1560, 48, { cls: 'px', renk: WHITE, st: INK }) + `<rect x="300" y="1590" width="640" height="76" rx="38" fill="${WHITE}" stroke="${INK}" stroke-width="7"/><rect x="306" y="1596" width="${f2(Math.max(10, 628 * lv))}" height="64" rx="32" fill="${f < ba ? '#2EB872' : CORAL}"/>`;
     if (f >= stk) g += plaka(f, stk, 'BARELY STUCK', 620, 1790, 70, CORAL, WHITE, -3);
     return g;
   },

@@ -3,13 +3,37 @@
   "lang": "en",
   "voice": "TX3LPaxmHKxFdv7VOQHJ",
   "segments": [
-    {"scene": "hook", "text": "Post-its were invented on purpose. Not really. They came from a glue that failed."},
-    {"scene": "silver", "text": "In {1968,|nineteen sixty eight,} 3M chemist Spencer Silver tried to invent a super strong glue. He made one that barely stuck."},
-    {"scene": "years", "text": "For five years, nobody found a use for it. A solution looking for a problem."},
-    {"scene": "fry", "text": "Then Art Fry's bookmarks kept falling out of his church choir hymnal."},
-    {"scene": "idea", "text": "He remembered Silver's weak glue. A bookmark that sticks, then peels off clean."},
-    {"scene": "boise", "text": "Early tests flopped and 3M nearly gave up, so in {1978,|nineteen seventy eight,} they handed out free samples in Boise, Idaho."},
-    {"scene": "launch", "text": "About ninety percent of the people who tried them said they'd buy. In {1980,|nineteen eighty,} Post-its went nationwide."},
-    {"scene": "son", "text": "So the world's favorite sticky note started as a failure. Follow for a weird everyday truth daily."}
+    {
+      "scene": "hook",
+      "text": "3M wanted the strongest glue ever. They made the weakest one instead. That glue became the Post-it."
+    },
+    {
+      "scene": "silver",
+      "text": "In {1968,|nineteen sixty eight,} chemist Spencer Silver mixed up a glue that barely stuck."
+    },
+    {
+      "scene": "years",
+      "text": "For five years, nobody found a use for it. A solution looking for a problem."
+    },
+    {
+      "scene": "fry",
+      "text": "Then Art Fry's bookmarks kept falling out of his church choir hymnal."
+    },
+    {
+      "scene": "idea",
+      "text": "He remembered Silver's weak glue. A bookmark that sticks, then peels off clean."
+    },
+    {
+      "scene": "boise",
+      "text": "Early tests flopped and 3M nearly gave up, so in {1978,|nineteen seventy eight,} they handed out free samples in Boise, Idaho."
+    },
+    {
+      "scene": "launch",
+      "text": "About ninety percent of the people who tried them said they'd buy. In {1980,|nineteen eighty,} Post-its went nationwide."
+    },
+    {
+      "scene": "son",
+      "text": "So the world's favorite sticky note started as a failure. Follow for a weird everyday truth daily."
+    }
   ]
 }
