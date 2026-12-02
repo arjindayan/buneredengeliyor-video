@@ -1,0 +1,15 @@
+{
+  "title": "Does tip stand for To Insure Promptness?",
+  "lang": "en",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "segments": [
+    {"scene": "hook", "text": "Do you think tip stands for To Insure Promptness? The truth is very different."},
+    {"scene": "backronym", "text": "That story is a backronym, made up long after the word existed."},
+    {"scene": "real", "text": "The real tip is older. In the early {1600s,|sixteen hundreds,} thieves used it as slang for give."},
+    {"scene": "mystery", "text": "Nobody knows why thieves picked that word. Maybe from lightly tapping someone's arm."},
+    {"scene": "dictionary", "text": "By {1699,|sixteen ninety nine,} a slang dictionary defined it plainly: tip, to give or lend."},
+    {"scene": "gratuity", "text": "In {1706,|seventeen oh six,} a play has a man tip a church official half a crown, the earliest recorded tip for service."},
+    {"scene": "hint", "text": "Even tip meaning a hint comes from the same family, and so do tips on horse races."},
+    {"scene": "son", "text": "So tip never stood for anything. It just meant give. Follow for a weird everyday truth daily."}
+  ]
+}

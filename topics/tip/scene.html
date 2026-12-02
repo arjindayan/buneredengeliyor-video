@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../engine/fonts/fonts.css">
+<style>
+  /* STİL KARTI: format A: kâğıt dokulu tipografi, yüzlü harf kartları T I P, tepki veren madeni para */
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#F4ECD8}
+  svg{position:absolute;inset:0}
+  #alt-w{position:absolute;left:0;right:0;top:100px;display:flex;justify-content:center}
+  #alt{display:inline-block;max-width:940px;font:500 62px/1.22 'Fredoka';color:#FFFFFF;text-align:center;background:rgba(8,14,40,.84);border-radius:56px;padding:26px 48px 30px}
+  .is{font-family:'Fredoka';font-weight:600}
+  .px{font-family:'Fredoka';font-weight:500}
+  .sf{font-family:'Fraunces';font-weight:900}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <filter id="bulanik"><feGaussianBlur stdDeviation="9"/></filter>
+    <g id="clips"></g>
+  </defs>
+  <g id="sahne"></g><g id="ust"></g>
+</svg>
+<div id="alt-w"><div id="alt"></div></div>
+<script src="../../engine/lib.js"></script>
+<script src="../../engine/cute.js"></script>
+<script src="../../engine/vinyet.js"></script>
+<script>
+window.FONTS = ['600 60px "Fredoka"', '500 60px "Fredoka"', '900 100px Fraunces'];
+const INK = '#1B2340', CORAL = '#FF6B5E', GOLD = '#FFC94A', KHAKI = '#FFF3DC', WHITE = '#FFFFFF', TEAL = '#1E9E9A', PURP = '#7B5CFF', PINK = '#FF9E9E', SKIN = '#FFD9B8', SEPIA = '#C99A66', XR = '#8FD3FF';
+const c = cue, ac = (f, f0, d = 8) => f < f0 ? 0 : klamp((f - f0) / d);
+const yazi = (txt, x, y, s, o = {}) => `<text x="${f2(x)}" y="${f2(y)}" class="${o.cls || 'is'}" font-size="${s}" fill="${o.renk || KHAKI}" text-anchor="${o.a || 'middle'}" letter-spacing="${o.ls ?? 1}" opacity="${f2(o.op ?? 1)}" ${o.st ? `stroke="${o.st}" stroke-width="${s * .14}" paint-order="stroke" stroke-linejoin="round"` : ''}>${txt}</text>`;
+const kazi = (f, f0, ic, x = 540, y = 960, d = 8) => f < f0 ? '' : `<g opacity="${f2(ac(f, f0, d * .6))}" transform="translate(${x},${y}) scale(${(1 + .06 * (1 - EASE.dolly(ac(f, f0, d)))).toFixed(3)}) translate(${-x},${-y})">${ic}</g>`;
+const zip = (f, f0, ic, x, y) => f < f0 ? '' : `<g transform="translate(${x},${y}) scale(${backOut((f - f0) / 12).toFixed(3)}) translate(${-x},${-y})">${ic}</g>`;
+const plaka = (f, f0, txt, x, y, s = 84, renk = GOLD, yr = INK, rot = 0) => f < f0 ? '' : zip(f, f0, `<g transform="rotate(${rot} ${x} ${y})"><rect x="${f2(x - txt.length * s * .27 - 40)}" y="${f2(y - s * .82)}" width="${f2(txt.length * s * .54 + 80)}" height="${f2(s * 1.15)}" rx="${s * .3}" fill="${renk}" stroke="${INK}" stroke-width="8"/>${yazi(txt, x, y + s * .06, s, { renk: yr, ls: 2 })}</g>`, x, y);
+const strike = (f, f0, x0, y0, x1, y1) => f < f0 ? '' : `<path d="M${x0} ${y0} L${f2(x0 + (x1 - x0) * EASE.dolly(ac(f, f0, 8)))} ${f2(y0 + (y1 - y0) * EASE.dolly(ac(f, f0, 8)))}" stroke="${CORAL}" stroke-width="22" stroke-linecap="round"/>`;
+
+// ---- ağız tipleri ----
+function agiz(m) {
+  if (m === 'flat') return `<path d="M-34 0 H34" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  if (m === 'small') return `<path d="M-14 0 H14" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  if (m === 'o') return `<circle r="13" fill="${INK}"/><circle r="6" fill="#C2465A"/>`;
+  if (m === 'grin') return `<path d="M-62 -10 Q0 90 62 -10Z" fill="${INK}"/><path d="M-54 -6 H54 Q50 14 40 16 H-40 Q-50 14 -54 -6Z" fill="${WHITE}"/><path d="M-26 50 Q0 62 26 50 Q0 40 -26 50Z" fill="${CORAL}"/>`;
+  if (m === 'ch') return `<rect x="-36" y="-12" width="72" height="32" rx="16" fill="${INK}"/><rect x="-30" y="-8" width="60" height="12" rx="4" fill="${WHITE}"/>`;
+  if (m === 'ee') return `<path d="M-70 -8 Q0 46 70 -8 Q0 12 -70 -8Z" fill="${INK}"/><path d="M-60 -4 Q0 14 60 -4 Q0 26 -60 -4Z" fill="${WHITE}"/>`;
+  return `<path d="M-40 -6 Q0 40 40 -6" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`; // smile
+}
+// ---- poz veren karakter (imza öğe): yuvarlak kafa, iri göz, allık, bıyık, silindir şapka ----
+function sitter(f, x, y, s, o = {}) {
+  const bl = (f % 110) < 5 ? .1 : 1, sep = o.sepia;
+  const sk = sep ? '#E8C9A0' : SKIN, suit = sep ? '#6B5236' : INK, hat = sep ? '#4A3824' : INK;
+  let g = `<path d="M-190 330 Q-200 150 -90 120 H90 Q200 150 190 330Z" fill="${suit}"/><path d="M-40 120 L0 210 L40 120Z" fill="${WHITE}"/><path d="M-22 150 L0 175 L22 150 L0 140Z" fill="${sep ? '#8C2F2F' : CORAL}"/>`;
+  g += `<circle cy="-20" r="150" fill="${sk}" stroke="${INK}" stroke-width="${sep ? 0 : 7}"/>`;
+  g += `<ellipse cx="-150" cy="-10" rx="22" ry="32" fill="${sk}"/><ellipse cx="150" cy="-10" rx="22" ry="32" fill="${sk}"/>`;
+  for (const sg of [-1, 1]) g += `<g transform="translate(${sg * 55},-45) scale(1,${bl})"><ellipse rx="30" ry="34" fill="${WHITE}"/><circle cx="${o.look || 0}" cy="4" r="17" fill="${INK}"/><circle cx="${(o.look || 0) - 6}" cy="-4" r="6" fill="${WHITE}"/></g>`;
+  g += `<path d="M${-85} -100 l50 ${o.brow || 0} M85 -100 l-50 ${o.brow || 0}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  if (!sep) g += `<ellipse cx="-95" cy="30" rx="24" ry="14" fill="${PINK}" opacity=".8"/><ellipse cx="95" cy="30" rx="24" ry="14" fill="${PINK}" opacity=".8"/>`;
+  g += `<g transform="translate(0,70)">${agiz(o.m || 'flat')}</g>`;
+  if (o.must !== false) g += `<path d="M0 30 Q-40 10 -78 40 Q-40 30 0 44 Q40 30 78 40 Q40 10 0 30Z" fill="${sep ? '#4A3824' : '#5B3A22'}"/>`;
+  g += o.bowler ? `<ellipse cx="0" cy="-160" rx="135" ry="20" fill="${hat}"/><path d="M-88 -160 Q-88 -295 0 -295 Q88 -295 88 -160Z" fill="${hat}"/><rect x="-88" y="-205" width="176" height="22" fill="${CORAL}"/>` : `<rect x="-120" y="-175" width="240" height="22" rx="10" fill="${hat}"/><rect x="-80" y="-330" width="160" height="165" rx="14" fill="${hat}"/><rect x="-80" y="-205" width="160" height="22" fill="${sep ? '#8C2F2F' : CORAL}"/>`;
+  return at(x, y, s, g);
+}
+const PAPER = '#F4ECD8', RED = '#D63A2F', BLU = '#2F5FD0', MUST = '#E8A92B';
+function bg(f, ton = 0) {
+  let g = `<rect width="1080" height="1920" fill="${PAPER}"/>`;
+  for (let k = 0; k < 140; k++) { const x = rastgele(k * 3) * 1080, y = rastgele(k * 3 + 1) * 1920, a = rastgele(k * 3 + 2) * 180; g += `<path d="M${f2(x)} ${f2(y)} l${f2(18 * cos(a))} ${f2(18 * sin(a))}" stroke="#8B6B3E" stroke-width="2" opacity=".14"/>`; }
+  g += `<path d="M0 1590 Q540 1550 1080 1590" stroke="${INK}" stroke-width="4" opacity=".2" fill="none"/><rect x="0" y="0" width="1080" height="14" fill="${[RED, BLU, MUST][ton % 3]}"/><rect x="0" y="1906" width="1080" height="14" fill="${[RED, BLU, MUST][ton % 3]}"/>`;
+  return g;
+}
+const flash = (f, burst) => burst > 0 ? `<rect width="1080" height="1920" fill="${WHITE}" opacity="${f2(.85 * (1 - burst))}"/>` : '';
+const sf = (txt, x, y, s, o = {}) => yazi(txt, x, y, s, { ...o, cls: 'sf' });
+function tile(x, y, ch, col, s = 1, o = {}) {
+  const bl = (Math.floor(x) % 97 + 5 + 0) ; 
+  return at(x, y, s, `<rect x="-130" y="-150" width="260" height="300" rx="28" fill="${WHITE}" stroke="${INK}" stroke-width="8"/><rect x="-130" y="-150" width="260" height="300" rx="28" fill="${col}" opacity=".12"/>${sf(ch, 0, 40 + (o.fs ? 30 : 0), o.fs || 240, { renk: col })}<g transform="translate(0,105)"><circle cx="-26" r="8" fill="${INK}"/><circle cx="26" r="8" fill="${INK}"/><path d="M-14 12 Q0 26 14 12" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`, o.rot || 0);
+}
+const coin = (f, x, y, bal, s = 1.3) => {
+  const b = 6 * sin(f * .12), bl = (f % 90) < 5 ? .15 : 1;
+  let g = `<g transform="translate(${x},${f2(y + b)}) scale(${s})"><circle r="70" fill="${MUST}" stroke="${INK}" stroke-width="7"/><circle r="52" fill="none" stroke="${INK}" stroke-width="4" opacity=".4"/><g transform="translate(0,-6) scale(1,${bl})"><circle cx="-22" r="9" fill="${INK}"/><circle cx="22" r="9" fill="${INK}"/><circle cx="-25" cy="-3" r="3" fill="${WHITE}"/><circle cx="19" cy="-3" r="3" fill="${WHITE}"/></g><ellipse cx="-38" cy="20" rx="10" ry="6" fill="#FF9E9E"/><ellipse cx="38" cy="20" rx="10" ry="6" fill="#FF9E9E"/><path d="M-14 20 Q0 34 14 20" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+  if (bal) g += `<g transform="translate(${x + 120},${f2(y - 110 + b)}) scale(1.3)"><rect x="-56" y="-36" width="112" height="64" rx="28" fill="${WHITE}" stroke="${INK}" stroke-width="4"/><path d="M-20 26 l-8 22 l26 -22Z" fill="${WHITE}"/>${yazi(bal, 0, 14, 44, { renk: INK })}</g>`;
+  return g;
+};
+const EV = { hook: '?', backronym: '!', real: '!?', mystery: '...', dictionary: 'hm', gratuity: '!', hint: '?' };
+const thief = (f, x, y, s, m = 'smile') => at(x, y, s, `<path d="M-170 330 Q-180 150 -80 120 H80 Q180 150 170 330Z" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>${[0, 1, 2, 3].map(i => `<rect x="-175" y="${160 + i * 46}" width="350" height="22" fill="${INK}" opacity=".85"/>`).join('')}<circle cy="-5" r="140" fill="${SKIN}" stroke="${INK}" stroke-width="7"/><rect x="-142" y="-70" width="284" height="80" rx="38" fill="${INK}"/>${[-1, 1].map(sg => `<ellipse cx="${sg * 54}" cy="-30" rx="22" ry="20" fill="${WHITE}"/><circle cx="${sg * 54}" cy="-28" r="9" fill="${INK}"/>`).join('')}<path d="M-150 -85 Q0 -190 150 -85 Q0 -125 -150 -85Z" fill="${INK}"/><g transform="translate(0,62)">${agiz(m)}</g>`);
+const card = (x, y, w, h, rot = 0) => `<g transform="translate(${x},${y}) rotate(${rot})"><rect x="${-w / 2 + 8}" y="${-h / 2 + 12}" width="${w}" height="${h}" rx="16" fill="${INK}" opacity=".15"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="16" fill="${WHITE}" stroke="${INK}" stroke-width="7"/>`;
+function guy(f, x, y, s, o = {}) {
+  const bl = (f % 100) < 5 ? .1 : 1, HAIR = o.hair || '#4A3220';
+  let g = `<path d="M-185 330 Q-195 150 -90 120 H90 Q195 150 185 330Z" fill="${o.coat || WHITE}" stroke="${INK}" stroke-width="6"/><path d="M-50 120 L0 200 L50 120Z" fill="${o.collar || '#9FD8F5'}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  g += `<circle cy="-5" r="140" fill="${SKIN}" stroke="${INK}" stroke-width="7"/><path d="M-142 -30 Q-130 -150 0 -150 Q130 -150 142 -30 Q100 -92 0 -90 Q-100 -92 -142 -30Z" fill="${HAIR}"/>`;
+  for (const sg of [-1, 1]) g += `<g transform="translate(${sg * 52},-28) scale(1,${bl})"><ellipse rx="22" ry="26" fill="${WHITE}"/><circle cx="${o.look || 0}" cy="3" r="13" fill="${INK}"/><circle cx="${(o.look || 0) - 5}" cy="-4" r="5" fill="${WHITE}"/></g>`;
+  if (o.glasses) for (const sg of [-1, 1]) g += `<circle cx="${sg * 52}" cy="-28" r="42" fill="none" stroke="${INK}" stroke-width="6"/>`;
+  if (o.goggles) g += `<rect x="-120" y="-120" width="240" height="46" rx="22" fill="#8FD3FF" stroke="${INK}" stroke-width="6" opacity=".95"/>`;
+  g += `<ellipse cx="-92" cy="32" rx="22" ry="13" fill="${PINK}" opacity=".8"/><ellipse cx="92" cy="32" rx="22" ry="13" fill="${PINK}" opacity=".8"/><g transform="translate(0,62)">${agiz(o.m || 'smile')}</g>`;
+  return at(x, y, s, g);
+}
+const SAHNE = {
+  hook(f) {
+    const th = c('hook', 'think'), ti = c('hook', 'tip'), st = c('hook', 'stands'), to = c('hook', 'to'), ins = c('hook', 'insure'), pr = c('hook', 'promptness'), tr = c('hook', 'truth'), di = c('hook', 'different');
+    let g = bg(f, 0);
+    g += f < tr ? kazi(f, th, sf('DO YOU THINK…', 540, 560, 104, { renk: INK }), 540, 520) : kazi(f, tr, sf('THE TRUTH IS', 540, 520, 96, { renk: INK }) + sf('VERY DIFFERENT', 540, 640, 96, { renk: RED }), 540, 560);
+    const sh = f >= di ? 40 * EASE.dolly(ac(f, di, 14)) : 0;
+    g += zip(f, ti, tile(240 - sh, 1020, 'T', RED, 1, { rot: -4 }), 240, 1020) + zip(f, ti + 4, tile(540, 1020, 'I', BLU, 1, { rot: 2 }), 540, 1020) + zip(f, ti + 8, tile(840 + sh, 1020, 'P', MUST, 1, { rot: 4 }), 840, 1020);
+    if (f >= to) g += zip(f, to, yazi('TO', 240, 1290, 64, { renk: RED, cls: 'sf' }), 240, 1290);
+    if (f >= ins) g += zip(f, ins, yazi('INSURE', 540, 1290, 54, { renk: BLU, cls: 'sf' }), 540, 1290);
+    if (f >= pr) g += zip(f, pr, yazi('PROMPTNESS', 840, 1290, 36, { renk: '#B97F00', cls: 'sf' }), 840, 1290);
+    if (f >= di) g += zip(f, di, `<g transform="rotate(-6 540 1560)"><rect x="300" y="1490" width="480" height="140" rx="26" fill="none" stroke="${RED}" stroke-width="12"/>${sf('NOPE', 540, 1595, 110, { renk: RED })}</g>`, 540, 1560);
+    return g;
+  },
+  backronym(f) {
+    const ba = c('backronym', 'backronym'), lo = c('backronym', 'long'), wo = c('backronym', 'word'), ex = c('backronym', 'existed');
+    let g = bg(f, 1);
+    g += kazi(f, c('backronym', 'story'), sf('THE STORY', 540, 540, 100, { renk: INK }), 540, 500);
+    g += tile(240, 900, 'T', RED, .6) + tile(540, 900, 'I', BLU, .6) + tile(840, 900, 'P', MUST, .6);
+    g += [['TO', 240, RED], ['INSURE', 540, BLU], ['PROMPTNESS', 840, '#B97F00']].map(([t, x, col], i) => yazi(t, x, 1120, i === 2 ? 40 : 56, { renk: col, cls: 'sf' }) + strike(f, ba + i * 5, x - 130, 1090, x + 130, 1135)).join('');
+    if (f >= ba) g += zip(f, ba, `<g transform="rotate(-6 540 1310)"><rect x="170" y="1210" width="740" height="200" rx="30" fill="none" stroke="${RED}" stroke-width="14"/>${sf('BACKRONYM', 540, 1355, 120, { renk: RED })}</g>`, 540, 1310);
+    if (f >= lo) {
+      const k = EASE.dolly(ac(f, lo, 24));
+      g += `<g><path d="M330 1650 H930" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><circle cx="330" cy="1650" r="22" fill="${BLU}" stroke="${INK}" stroke-width="6"/>${yazi('THE WORD', 330, 1730, 44, { cls: 'px', renk: INK })}<path d="M330 1650 H${f2(330 + 570 * k)}" stroke="${RED}" stroke-width="14" stroke-linecap="round"/>${f >= ex ? `<circle cx="900" cy="1650" r="22" fill="${RED}" stroke="${INK}" stroke-width="6"/>${yazi('ACRONYM STORY', 800, 1730, 44, { cls: 'px', renk: INK })}` : ''}</g>`;
+    }
+    return g;
+  },
+  real(f) {
+    const re = c('real', 'real'), ea = c('real', 'early'), th = c('real', 'thieves'), sl = c('real', 'slang'), gv = c('real', 'give');
+    let g = bg(f, 2);
+    g += kazi(f, re, sf('THE REAL TIP', 540, 540, 110, { renk: INK }), 540, 500);
+    g += zip(f, ea, `<g transform="rotate(-3 540 700)"><rect x="300" y="640" width="480" height="130" rx="26" fill="${RED}" stroke="${INK}" stroke-width="8"/>${sf('c. 1610', 540, 735, 90, { renk: WHITE })}</g>`, 540, 700);
+    g += zip(f, th, thief(f, 390, 1200, .95, f >= gv ? 'grin' : 'smile'), 390, 1200);
+    if (f >= sl) g += zip(f, sl, `<g transform="translate(790,900) rotate(5)"><rect x="-210" y="-70" width="420" height="140" rx="50" fill="${WHITE}" stroke="${INK}" stroke-width="7"/><path d="M-120 66 l-30 50 l80 -50Z" fill="${WHITE}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>${sf('“TIP ME THAT!”', 0, 18, 50, { renk: INK })}</g>`, 790, 900);
+    if (f >= gv) g += plaka(f, gv, 'TIP = GIVE', 660, 1640, 100, MUST, INK, -3);
+    return g;
+  },
+  mystery(f) {
+    const no = c('mystery', 'nobody'), ma = c('mystery', 'maybe'), li = c('mystery', 'lightly'), ta = c('mystery', 'tapping'), ar = c('mystery', 'arm');
+    let g = bg(f, 0);
+    g += kazi(f, no, sf('NOBODY KNOWS WHY', 540, 540, 80, { renk: INK }), 540, 500);
+    g += thief(f, 340, 1180, .9, 'o') + (f >= no ? yazi('?', 130, 880, 150, { renk: RED, cls: 'sf' }) + yazi('?', 430, 800, 120, { renk: RED, cls: 'sf' }) : '');
+    if (f >= ma) {
+      const tp = f >= ta ? Math.abs(sin((f - ta) * .25)) : 0;
+      g += zip(f, ma, `<g transform="translate(790,1180)"><rect x="-70" y="40" width="300" height="110" rx="55" fill="${SKIN}" stroke="${INK}" stroke-width="7" transform="translate(-100,0)"/><g transform="translate(${f2(-160 + 40 * tp)},${f2(-60 + 70 * tp)})"><rect x="-26" y="-130" width="52" height="150" rx="26" fill="${SKIN}" stroke="${INK}" stroke-width="7"/></g>${f >= ta ? `<circle cx="-160" cy="30" r="${f2(30 + 40 * tp)}" fill="none" stroke="${RED}" stroke-width="8" opacity="${f2(1 - tp)}"/>` : ''}</g>`, 790, 1180);
+      g += sf('TAP?', 790, 1480, 100, { renk: RED });
+    }
+    if (f >= ar) g += plaka(f, ar, 'MAYBE A LIGHT TAP', 620, 1690, 64, MUST, INK, -2);
+    return g;
+  },
+  dictionary(f) {
+    const y9 = c('dictionary', '1699'), di = c('dictionary', 'dictionary'), pl = c('dictionary', 'plainly'), ti = c('dictionary', 'tip'), gv = c('dictionary', 'give'), le = c('dictionary', 'lend');
+    let g = bg(f, 1);
+    g += zip(f, y9, `<g transform="rotate(-3 540 540)"><rect x="350" y="470" width="380" height="140" rx="28" fill="${BLU}" stroke="${INK}" stroke-width="8"/>${sf('1699', 540, 575, 110, { renk: WHITE })}</g>`, 540, 540);
+    g += zip(f, di, card(540, 1060, 820, 780, -2) + `<path d="M540 -380 V380" stroke="${INK}" stroke-width="5" opacity=".25" transform="translate(0,0)"/>` + sf('NEW DICTIONARY', 0, -290, 56, { renk: INK }) + sf('OF THE CANTING CREW', 0, -225, 44, { renk: INK }) + `<path d="M-330 -190 H330" stroke="${INK}" stroke-width="5"/>${[0, 1, 2].map(i => `<path d="M-300 ${-130 + i * 54} H${i === 1 ? 120 : 300}" stroke="#B9AE96" stroke-width="16" stroke-linecap="round"/>`).join('')}</g>`, 540, 1060);
+    if (f >= ti) g += zip(f, ti, `<g transform="translate(540,1180) rotate(-2)"><rect x="-340" y="-70" width="680" height="150" rx="14" fill="${MUST}" opacity=".55"/>${sf('TIP', -200, 22, 80, { renk: RED })}${yazi(f >= le ? 'to give or lend' : f >= gv ? 'to give' : '', 70, 20, 56, { renk: INK, cls: 'px' })}</g>`, 540, 1180);
+    if (f >= pl) g += plaka(f, pl, 'DEFINED PLAINLY', 670, 1700, 76, RED, WHITE, -3);
+    return g;
+  },
+  gratuity(f) {
+    const y6 = c('gratuity', '1706'), pl = c('gratuity', 'play'), ti = c('gratuity', 'tip'), ch = c('gratuity', 'church'), ha = c('gratuity', 'half'), ea = c('gratuity', 'earliest');
+    let g = bg(f, 2);
+    g += zip(f, y6, `<g transform="rotate(-3 540 520)"><rect x="350" y="450" width="380" height="140" rx="28" fill="${RED}" stroke="${INK}" stroke-width="8"/>${sf('1706', 540, 555, 110, { renk: WHITE })}</g>`, 540, 520);
+    g += zip(f, pl, `<g transform="translate(540,740)"><rect x="-380" y="-70" width="760" height="140" rx="16" fill="${INK}"/>${sf('THE BEAUX’ STRATAGEM', 0, 16, 46, { renk: MUST })}</g>`, 540, 740);
+    g += zip(f, ti, guy(f, 300, 1220, .85, { hair: '#4A3220', coat: '#7B3FBF', collar: WHITE, m: 'smile' }), 300, 1220);
+    g += zip(f, ch, guy(f, 800, 1220, .85, { hair: '#B8B8C8', coat: INK, collar: WHITE, m: f >= ha ? 'grin' : 'smile', glasses: true }), 800, 1220);
+    if (f >= ha) { const k = EASE.dolly(ac(f, ha, 18)); g += `<g transform="translate(${f2(380 + 320 * k)},${f2(1080 - 120 * sin(k * P))})"><circle r="46" fill="${MUST}" stroke="${INK}" stroke-width="6"/><circle r="32" fill="none" stroke="${INK}" stroke-width="3" opacity=".4"/></g>` + yazi('HALF A CROWN', 540, 1600, 60, { renk: INK, cls: 'sf' }); }
+    if (f >= ea) g += plaka(f, ea, 'EARLIEST RECORDED TIP', 650, 1700, 54, MUST, INK, -2);
+    return g;
+  },
+  hint(f) {
+    const hi = c('hint', 'hint'), sa = c('hint', 'same'), fa = c('hint', 'family'), ho = c('hint', 'horse');
+    let g = bg(f, 1);
+    g += tile(540, 760, 'TIP', MUST, 1.0, { fs: 110 });
+    g += zip(f, hi, `<g transform="translate(250,1280)"><circle r="90" fill="${MUST}" stroke="${INK}" stroke-width="8"/><rect x="-34" y="82" width="68" height="50" rx="10" fill="#B8C4D6" stroke="${INK}" stroke-width="7"/>${[0, 1, 2, 3, 4].map(i => `<path d="M0 -120 V-170" stroke="${MUST}" stroke-width="12" stroke-linecap="round" transform="rotate(${-80 + i * 40})"/>`).join('')}${sf('HINT', 0, 200, 70, { renk: INK })}</g>`, 250, 1280);
+    if (f >= sa) g += `<path d="M440 880 L300 1090 M640 880 L800 1090" stroke="${INK}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${f2(300 * EASE.dolly(ac(f, sa, 14)))} 400" opacity=".7"/>`;
+    g += zip(f, ho, `<g transform="translate(830,1280) rotate(4)"><rect x="-130" y="-100" width="260" height="200" rx="16" fill="${WHITE}" stroke="${INK}" stroke-width="8"/><path d="M-130 -30 H130" stroke="${INK}" stroke-width="5" stroke-dasharray="14 10"/>${sf('RACE', 0, -48, 56, { renk: RED })}${sf('TIP', 0, 80, 90, { renk: INK })}</g>`, 830, 1280);
+    if (f >= fa) g += plaka(f, fa, 'SAME FAMILY', 620, 1700, 84, RED, WHITE, -3);
+    return g;
+  },
+  son(f) {
+    const ne = c('son', 'never'), ju = c('son', 'just'), gv = c('son', 'give'), fo = c('son', 'follow');
+    if (f >= fo - 6) return kapanis(f, fo - 6);
+    let g = bg(f, 0);
+    g += kazi(f, ne, sf('NEVER AN ACRONYM', 540, 560, 96, { renk: INK }), 540, 530);
+    g += tile(240, 1040, 'T', RED, 1, { rot: -4 }) + tile(540, 1040, 'I', BLU, 1, { rot: 2 }) + tile(840, 1040, 'P', MUST, 1, { rot: 4 });
+    g += kazi(f, ju, sf('IT JUST MEANT', 540, 1400, 80, { renk: INK }), 540, 1380);
+    if (f >= gv) g += plaka(f, gv, 'GIVE', 620, 1590, 130, MUST, INK, -3);
+    return g + flash(f, f >= gv ? ac(f, gv, 14) : 0) + coin(f, 170, 1720, f >= gv ? '!' : ':)');
+  },
+};
+
+// kanal kapanış kartı: profil resmi zıplar, Follow'a dokunulur, kalp dolar (sabit, her videoda aynı)
+const TAP_F = () => c('son', 'daily') + 10;
+function kapanis(f, f0) {
+  const t = f - f0, k = backOut(t / 22), tap = TAP_F(), td = f - tap;
+  const sc = (.15 + .85 * k) * (1 + .015 * sin(t * .15)), rot = (1 - klamp(t / 24)) * -14 + 2.5 * sin(t * .1);
+  let g = `<defs><radialGradient id="tg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#2AB3B1"/><stop offset="1" stop-color="#0C5667"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#tg)"/>`;
+  g += `<g transform="translate(540,1000) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(3)})"><image href="img/pp.png" x="-380" y="-380" width="760" height="760" clip-path="inset(0 round 160px)"/></g>`;
+  g += kazi(f, f0 + 14, yazi('Follow for a weird', 540, 520, 84, { renk: WHITE }) + yazi('everyday truth daily.', 540, 620, 84, { renk: GOLD }), 540, 560);
+  const pr = td > 0 && td < 8 ? .9 : 1, on = td >= 4, bx = 400, by = 1560;
+  if (f >= f0 + 30) g += `<g opacity="${f2(ac(f, f0 + 30, 8))}" transform="translate(${bx},${by}) scale(${pr})"><rect x="-210" y="-62" width="420" height="124" rx="62" fill="${on ? WHITE : '#FF6B5E'}"/>${yazi(on ? 'Following ✓' : 'Follow', 0, 24, 66, { renk: on ? '#0C5667' : WHITE })}</g>`;
+  const hs = on ? 1 + .35 * Math.max(0, 1 - (td - 4) / 10) : 1, hx = 790, hy = 1560;
+  if (f >= f0 + 30) g += `<g opacity="${f2(ac(f, f0 + 30, 8))}" transform="translate(${hx},${hy}) scale(${(1.6 * hs).toFixed(3)})"><path d="M0 28 C-60 -10 -34 -46 0 -18 C34 -46 60 -10 0 28Z" fill="${on ? '#FF6B5E' : 'none'}" stroke="${WHITE}" stroke-width="7" stroke-linejoin="round"/></g>`;
+  if (td >= 4 && td < 16) for (let i = 0; i < 6; i++) { const a = i * P / 3, r = 80 + td * 9; g += `<circle cx="${f2(hx + r * cos(a))}" cy="${f2(hy + r * sin(a))}" r="${f2(10 - td * .5)}" fill="${GOLD}"/>`; }
+  return g;
+}
+const SIRA = Object.keys(SAHNE);
+const aralik = ad => { const i = SIRA.indexOf(ad), b = a => a === 'hook' ? 0 : T.seg[a].start - 10; return [b(ad), SIRA[i + 1] ? b(SIRA[i + 1]) : T.total + 30]; };
+const W = 16;
+window.renderFrame = function (f) {
+  let g = '', clip = '', ust = '';
+  SIRA.forEach((ad, i) => {
+    const [b, s] = aralik(ad);
+    if (f < b || f > s + W) return;
+    // geçiş: ay konumundan büyüyen daire (iris); eski sahne altta kalır
+    const ui = i ? EASE.dolly(klamp((f - b) / W)) : 1;
+    if (ui <= 0) return;
+    const sonraki = SIRA[i + 1] && f > s;
+    const r = ui * 1900;
+    clip += `<clipPath id="c${i}"><circle cx="870" cy="300" r="${f2(r)}"/></clipPath>`;
+    g += `<g clip-path="url(#c${i})">${SAHNE[ad](f)}${EV[ad] ? coin(f, 170, 1720, EV[ad]) : ''}</g>`;
+    if (i && ui > 0 && ui < 1) ust += `<circle cx="870" cy="300" r="${f2(r)}" fill="none" stroke="${GOLD}" stroke-width="14"/><circle cx="870" cy="300" r="${f2(Math.max(0, r - 26))}" fill="none" stroke="${KHAKI}" stroke-width="4" opacity=".6"/>`;
+  });
+  $('clips').innerHTML = clip; $('sahne').innerHTML = g; $('ust').innerHTML = ust;
+  altyazi2(f, $('alt'));
+};
+function altyazi2(f, el) {
+  const cp = T.caption(f), tt = f / FPS;
+  if (!cp) { el.innerHTML = ''; el.style.display = 'none'; return; }
+  el.style.display = 'inline-block';
+  const seg = T.timing.words.find(y => y.start >= cp.start - 0.01).seg;
+  const ws = T.timing.words.filter(x => x.start >= cp.start - 0.01 && x.start < cp.end && x.seg === seg);
+  let i = 0;
+  el.innerHTML = cp.lines.map(line => line.split(' ').map(() => {
+    const x = ws[i++]; if (!x) return '';
+    const col = tt < x.start ? '#8A93AD' : tt < x.end + 0.05 ? '#FFC94A' : '#FFFFFF';
+    return `<span style="color:${col}">${x.w}</span>`;
+  }).join(' ')).join('<br>');
+}
+</script>
+</body>
+</html>
