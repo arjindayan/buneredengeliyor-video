@@ -1,14 +1,15 @@
 {
   "title": "8 dev şirketin şifreleme çağrısı",
   "lang": "tr",
+  "voice": "RbbSAVnSGc0BCqjPNM8i",
   "segments": [
-    {"scene": "hook", "text": "Bu sabah Anthropic, OpenAI, Microsoft, Apple gibi {8|sekiz} büyük dev şirket acil bir çağrıda bulundu. Peki tam olarak neyden bahsediyorlardı?"},
-    {"scene": "algo", "text": "Günümüzde mesaj gönderirken, bir siteye giriş yaparken ve internetteki birçok işlemde güvenliğimizi sağlayan algoritmalar var. Başlıcası {1970'lerde|bin dokuz yüz yetmişlerde} ortaya çıkan RSA, sonrasında hayatımıza giren eliptik eğri algoritmaları."},
-    {"scene": "tehlike", "text": "Peki bu algoritmalar tehlikede mi? Tüm şifrelemedeki güvenlik patladı mı? Tam olarak hayır."},
-    {"scene": "asal", "text": "Bu algoritmaların bir noktada çözülebileceği biliniyordu. Sadece pratikte çok zordu, çünkü güçlerini asal sayıların gizeminden alıyorlardı ve çözmek çok büyük işlem gücü gerektiriyordu."},
-    {"scene": "kuantum", "text": "Kuantum bilgisayarların bunu çözebileceği düşünülüyordu, ama belirsiz bir gelecekte, kimine göre çok uzak bir zamanda."},
-    {"scene": "bildiri", "text": "Bu sabahki ortak bildiri ise bu kırılmanın yapay zeka sayesinde sanıldığı kadar uzak olmayabileceğinden bahsedip Amerikan hükümetine önlem çağrısı yapıyor."},
-    {"scene": "gelecek", "text": "Gelecek çok belirsiz. Yapay zekayla açılan güvenlik açıklarını, yine yapay zekayla kapatmaya çalışacağımız bir döneme gidiyoruz."},
+    {"scene": "hook", "text": "Bu sabah Claude'un sahibi Anthropic, ChatGPT'nin sahibi OpenAI, Microsoft, Apple gibi {8|sekiz} büyük dev şirket acil bir çağrıda bulundu. Peki tam olarak neyden bahsediyorlardı?"},
+    {"scene": "algo", "text": "Günümüzde birbirimize uygulamalar üzerinden mesaj gönderirken, bir siteye log-in olurken ve internette yaptığımız birçok işlemde güvenliğimizi sağlayan algoritmalar var. Bunların başlıcası {1970'lerde|bin dokuz yüz yetmişlerde} ortaya çıkan RSA ve sonrasında hayatımıza giren eliptik eğri algoritmaları."},
+    {"scene": "coz", "text": "Peki bu algoritmalar çözüldü mü? Tam olarak hayır."},
+    {"scene": "asal", "text": "Aslında bu algoritmaların bir noktada çözülebileceği biliniyordu, sadece pratikte şu an çok zordu. Çünkü RSA gücünü asal sayıların gizeminden ve çözümlemesinin zorluğundan alıyordu. Bu da çok büyük işlem gücü gerektiriyordu."},
+    {"scene": "kuantum", "text": "Fakat kuantum bilgisayarların bu sorunu çözebileceği düşünülüyordu. Sadece ileride, belirli olmayan bir zamanda, kimisine göre ise çok uzak bir gelecekte olacaktı bu."},
+    {"scene": "bildiri", "text": "Ama bu sabah yapılan ortak bildiri, bu kırılmanın yapay zeka sayesinde sanılan kadar uzak bir zamanda gerçekleşmeyebileceğinden direkt olarak bahsetmese de, bize bu konuyla ilgili gelişmeler olabileceğini düşündürtüyor ve önlem için çağrıda bulunuyor."},
+    {"scene": "gelecek", "text": "Gelecek ise çok belirsiz. Yapay zeka ile artık neyin güvende olduğu belirsiz; onun yarattığı güvenlik açıklarını yine yapay zekayla önlemeye çalışacağımız bir döneme doğru gidiyoruz."},
     {"scene": "son", "text": "Peki senin düşüncelerin neler? Yorumlara yaz."}
   ]
 }
