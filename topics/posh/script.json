@@ -1,0 +1,15 @@
+{
+  "title": "Does posh stand for Port Out, Starboard Home?",
+  "lang": "en",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "segments": [
+    {"scene": "hook", "text": "Do you think posh stands for Port Out, Starboard Home? The real story is very different."},
+    {"scene": "myth", "text": "The legend says rich passengers on ships to India booked the shady side, and their tickets were stamped POSH."},
+    {"scene": "nofound", "text": "But no ticket stamped POSH has ever been found, and the shipping company, P and O, denies the term ever existed."},
+    {"scene": "late", "text": "That story didn't even appear until {1932,|nineteen thirty two,} long after people were already saying posh."},
+    {"scene": "money", "text": "In {1830,|eighteen thirty,} a witness at London's Old Bailey said a thief hadn't got the posh yet. Posh meant money."},
+    {"scene": "romani", "text": "It may come from the Romani word for half, as in a halfpenny. Nobody can prove it."},
+    {"scene": "stylish", "text": "Slowly the word slid from money, to well-off, to upper class, and by {1914,|nineteen fourteen,} it clearly meant stylish."},
+    {"scene": "son", "text": "So posh never stood for anything. It started as slang for money. Follow for a weird everyday truth daily."}
+  ]
+}
