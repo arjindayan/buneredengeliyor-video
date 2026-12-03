@@ -1,0 +1,15 @@
+{
+  "title": "8 tech giants' encryption warning",
+  "lang": "en",
+  "voice": "RbbSAVnSGc0BCqjPNM8i",
+  "segments": [
+    {"scene": "hook", "text": "This morning, {8|eight} tech giants, including Anthropic, the company behind Claude, OpenAI, the company behind ChatGPT, Microsoft and Apple, made an urgent call. So what exactly were they talking about?"},
+    {"scene": "algo", "text": "Whenever we send a message, log in to a website, or do almost anything online, algorithms keep us secure. The main ones are RSA, which appeared in the {1970s,|nineteen seventies,} and elliptic curve algorithms, which came later."},
+    {"scene": "coz", "text": "So, have these algorithms been broken? Not exactly."},
+    {"scene": "asal", "text": "People always knew they could be broken someday, it was just extremely hard in practice. RSA gets its strength from the mystery of prime numbers, and how hard it is to reverse them. That takes enormous computing power."},
+    {"scene": "kuantum", "text": "But quantum computers were expected to solve this problem. Just at some unknown point in the future, and some said very far away."},
+    {"scene": "bildiri", "text": "This morning's joint statement doesn't say directly that AI could bring that day closer. But it makes us wonder whether something is developing, and it calls for action."},
+    {"scene": "gelecek", "text": "The future is very uncertain. We are heading into an era where it's unclear what is safe anymore, and where we'll try to fix the security holes AI creates with AI itself."},
+    {"scene": "son", "text": "So, what do you think? Let me know in the comments."}
+  ]
+}
