@@ -1,0 +1,14 @@
+{
+  "title": "Eight tech giants say the internet's lock needs replacing",
+  "lang": "en",
+  "segments": [
+    {"scene": "hook", "text": "Eight tech giants just agreed that the lock protecting the internet needs replacing."},
+    {"scene": "caesar", "text": "Secret codes are ancient. Julius Caesar shifted every letter by three, and that fooled most enemies."},
+    {"scene": "enigma", "text": "In World War Two, Germany used the Enigma machine. Codebreakers at Bletchley Park cracked it anyway."},
+    {"scene": "padlock", "text": "Today, the padlock in your browser relies on math from the {1970s,|nineteen seventies,} where multiplying big numbers is easy, but reversing it is nearly impossible."},
+    {"scene": "quantum", "text": "But a powerful quantum computer could, in theory, reverse that math fast."},
+    {"scene": "harvest", "text": "And someone could copy your encrypted data today, and unlock it years from now."},
+    {"scene": "statement", "text": "So on December second, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle backed new quantum-safe standards, and urged everyone to move quickly."},
+    {"scene": "son", "text": "US agencies say there's no immediate threat. For you, it just means upgrades are coming. Follow for a weird everyday truth daily."}
+  ]
+}

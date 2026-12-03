@@ -1,0 +1,7 @@
+The lock protecting the internet is getting replaced. 🔐
+
+Julius Caesar shifted letters by three. Germany's Enigma machine was cracked at Bletchley Park. Today's browser padlock relies on math from the 1970s that normal computers can't reverse. A powerful quantum computer could, in theory, and someone could copy your encrypted data now and open it years later. On December 2, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle backed new quantum-safe standards. US agencies say there's no immediate threat; upgrades are just coming.
+
+Follow for a weird everyday truth daily.
+
+#encryption #cybersecurity #quantumcomputing #tech #funfacts #didyouknow #history #privacy
