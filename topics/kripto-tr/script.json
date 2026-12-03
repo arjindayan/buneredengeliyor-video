@@ -1,0 +1,14 @@
+{
+  "title": "8 dev şirketin şifreleme çağrısı",
+  "lang": "tr",
+  "segments": [
+    {"scene": "hook", "text": "Bu sabah Anthropic, OpenAI, Microsoft, Apple gibi {8|sekiz} büyük dev şirket acil bir çağrıda bulundu. Peki tam olarak neyden bahsediyorlardı?"},
+    {"scene": "algo", "text": "Günümüzde mesaj gönderirken, bir siteye giriş yaparken ve internetteki birçok işlemde güvenliğimizi sağlayan algoritmalar var. Başlıcası {1970'lerde|bin dokuz yüz yetmişlerde} ortaya çıkan RSA, sonrasında hayatımıza giren eliptik eğri algoritmaları."},
+    {"scene": "tehlike", "text": "Peki bu algoritmalar tehlikede mi? Tüm şifrelemedeki güvenlik patladı mı? Tam olarak hayır."},
+    {"scene": "asal", "text": "Bu algoritmaların bir noktada çözülebileceği biliniyordu. Sadece pratikte çok zordu, çünkü güçlerini asal sayıların gizeminden alıyorlardı ve çözmek çok büyük işlem gücü gerektiriyordu."},
+    {"scene": "kuantum", "text": "Kuantum bilgisayarların bunu çözebileceği düşünülüyordu, ama belirsiz bir gelecekte, kimine göre çok uzak bir zamanda."},
+    {"scene": "bildiri", "text": "Bu sabahki ortak bildiri ise bu kırılmanın yapay zeka sayesinde sanıldığı kadar uzak olmayabileceğinden bahsedip Amerikan hükümetine önlem çağrısı yapıyor."},
+    {"scene": "gelecek", "text": "Gelecek çok belirsiz. Yapay zekayla açılan güvenlik açıklarını, yine yapay zekayla kapatmaya çalışacağımız bir döneme gidiyoruz."},
+    {"scene": "son", "text": "Peki senin düşüncelerin neler? Yorumlara yaz."}
+  ]
+}
